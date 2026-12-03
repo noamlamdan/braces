@@ -73,7 +73,7 @@ export function t(s) {
 // the round language button, right of the captions button: it names the other language, and a tap changes to it
 export function langButton() {
   const b = document.getElementById('lg');
-  b.textContent = lang === 'fr' ? 'EN' : 'FR';
+  b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="51" text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="700" fill="#fff">' + (lang === 'fr' ? 'EN' : 'FR') + '</text></svg>';      // drawn letters: dead centre in the circle, and never cut off
   b.setAttribute('aria-label', lang === 'fr' ? 'English' : 'Français');
   b.addEventListener('click', () => {
     try { localStorage.setItem('braces-lang', lang === 'fr' ? 'en' : 'fr'); } catch (e) { /* private window */ }

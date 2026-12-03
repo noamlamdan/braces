@@ -5,7 +5,7 @@
   "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",
-  "background_color": "#F7EC45",
-  "theme_color": "#F7EC45",
+  "background_color": "#C7E4E7",
+  "theme_color": "#C7E4E7",
   "icons": [{ "src": "art/home-icon.png", "sizes": "512x512", "type": "image/png" }]
 }

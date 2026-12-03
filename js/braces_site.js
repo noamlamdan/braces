@@ -7,7 +7,7 @@ import { BTN, homeButton } from './braces_ui.js';
 import { t } from './lang.js';
 const tr = t;
 
-const BG = 0xf7ec45, INK = 0x3e2648, PINK = 0xf186b5, PINK_D = 0xdd5a9a, PAD = 0xaeb7c3, WING = 0xced5de, WING_D = 0x7f8999, WIRE = 0x7f8999, YEL = 0xf2e703;
+const BG = 0xc7e4e7, INK = 0x3e2648, PINK = 0xf186b5, PINK_D = 0xdd5a9a, PAD = 0xaeb7c3, WING = 0xced5de, WING_D = 0x7f8999, WIRE = 0x7f8999, YEL = 0xf2e703;
 const FONT = 'Comfortaa, Nunito, sans-serif';
 const label = (text, size, fill = INK) => { const t = new Text({ text: tr(text), style: { fontFamily: FONT, fontWeight: '700', fontSize: size, fill, align: 'center' } }); t.anchor.set(0.5); return t; };
 const cap = () => document.getElementById('cap');

@@ -56,10 +56,10 @@ defineScreen('braces', ({ view, tl, opts }) => {
   const { cx } = stage;
   const C = Object.fromEntries(Object.entries(MOUTH.cols).map(([k, v]) => [k, hex(v)]));
   // Yeti's whole, friendly face is on screen (hair, brows, eyes, cheeks), the same face as everywhere else.
-  // Only his open mouth is drawn bigger than life, so the teeth are large enough to work on.
-  const K = MOUTH.scale, FZ = 0.86, MZ = 1.38, U = MOUTH.ZS * K * FZ * MZ;      // one mouth unit in stage units
-  const F = MOUTH.face, EYES = { x: cx - 150, y: 318 };           // where his eye line sits
-  const MID = { x: EYES.x, y: EYES.y + F.mouthBelowEyes * K * FZ + 62 };      // the middle of the mouth
+  // His open mouth keeps its true size and place on the face (it stays inside the face); the whole head is simply shown bigger.
+  const K = MOUTH.scale, FZ = 1.28, MZ = 0.86, U = MOUTH.ZS * K * FZ * MZ;      // one mouth unit in stage units
+  const F = MOUTH.face, EYES = { x: cx - 210, y: 212 };           // where his eye line sits
+  const MID = { x: EYES.x, y: EYES.y + F.mouthBelowEyes * K * FZ - 34 };      // the middle of the mouth
   const mcy = (MOUTH.MY0 + MOUTH.MY1) / 2;
   const P = (x, y) => ({ x: MID.x + (x - MOUTH.MCX) * U, y: MID.y + (y - mcy) * U });
   captions.set(true, false);
@@ -89,10 +89,20 @@ defineScreen('braces', ({ view, tl, opts }) => {
   const mouth = view.addChild(new Container());
   const box = { x: MOUTH.MCX - MOUTH.MW / 2, y: MOUTH.MY0, w: MOUTH.MW, h: MOUTH.MY1 - MOUTH.MY0 };
   const tl0 = P(box.x, box.y);
-  const hole = new Graphics().roundRect(tl0.x, tl0.y, box.w * U, box.h * U, 190 * U).fill(C.INK);
+  // the same held-open mouth as the movie's: a flat top lip with high corners and a deep round bottom lip, so it is still a smile
+  const lips = [];
+  { const N = 60, rt = MOUTH.RT, rb = MOUTH.RB, top = [], bot = [];
+    for (let i = 0; i <= N; i++) {
+      const px = box.x + (i / N) * box.w, d = Math.min(px - box.x, box.x + box.w - px);
+      const dt = d < rt ? rt - Math.sqrt(Math.max(0, rt * rt - (rt - d) ** 2)) : 0, db = d < rb ? rb - Math.sqrt(Math.max(0, rb * rb - (rb - d) ** 2)) : 0;
+      const a = P(px, box.y + dt), c = P(px, box.y + box.h - db);
+      top.push(a.x, a.y); bot.unshift(c.x, c.y);
+    }
+    lips.push(...top, ...bot); }
+  const hole = new Graphics().poly(lips).fill(C.INK);
   mouth.addChild(hole);
   const inner = mouth.addChild(new Container());
-  const mask = mouth.addChild(new Graphics().roundRect(tl0.x, tl0.y, box.w * U, box.h * U, 190 * U).fill(0xffffff));
+  const mask = mouth.addChild(new Graphics().poly(lips).fill(0xffffff));
   inner.mask = mask;
   const tongue = inner.addChild(new Graphics().ellipse(P(MOUTH.MCX, 0).x, P(0, mcy + 150).y, 300 * U, 120 * U).fill(C.PINK_D));
   const lower = inner.addChild(new Container());                 // the bottom row: it comes up for the bite
@@ -159,7 +169,7 @@ defineScreen('braces', ({ view, tl, opts }) => {
   const next = () => new Promise(res => { resume = res; });
   let resume = null;
   const ACTIVE = R.teeth;
-  const TRAY = { x: MID.x + (box.w / 2 + 330) * U, y: MID.y - 60 * U };
+  const TRAY = { x: MID.x + 600, y: MID.y - 60 * U };
   const score = { held: 0, popped: 0, food: null };
 
   // ---------- step 1 and 2: glue, then place ----------
@@ -342,7 +352,7 @@ defineScreen('braces', ({ view, tl, opts }) => {
     let col = C.PINK;
     const sw = BANDS.map((k, n) => {
       const g = ui.addChild(new Graphics().circle(0, 0, 30).stroke({ width: 16, color: C[k] }));
-      g.position.set(TRAY.x + 40, MID.y - 150 + n * 92); g.eventMode = 'static'; g.cursor = 'pointer'; g.hitArea = new Circle(0, 0, 46);
+      g.position.set(TRAY.x + 6, MID.y - 150 + n * 92); g.eventMode = 'static'; g.cursor = 'pointer'; g.hitArea = new Circle(0, 0, 46);
       g.on('pointertap', () => { col = C[k]; sfx.tap(); sw.forEach(o => o.scale.set(o === g ? 1.25 : 1)); });
       return g;
     });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f8eb45">
+<meta name="theme-color" content="#c7e4e7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Getting braces | Zizzle Inventions</title>
 <meta name="copyright" content="© 2026 Zizzlelab. All rights reserved.">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #f8eb45; overscroll-behavior: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #c7e4e7; overscroll-behavior: none; }
   body { position: fixed; inset: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 
   /* Three layers, bottom to top: the movie, the game (see-through where it draws nothing), words and links.
@@ -42,8 +42,8 @@
 
   /* the explainer movie fills the whole screen. It is rendered on the page's own yellow (tools/render_intro.mjs),
      so on screens of another shape the picture simply runs out into the page. */
-  #under.movie { background: #f8eb45; }
-  #movie { position: absolute; inset: 0; width: 100%; height: 100%; display: none; object-fit: contain; background: #f8eb45; }
+  #under.movie { background: #c7e4e7; }
+  #movie { position: absolute; inset: 0; width: 100%; height: 100%; display: none; object-fit: contain; background: #c7e4e7; }
   #movie.on { display: block; }
 
   /* the words being spoken. Hidden until the CC button turns them on (or a line cannot be heard). */
@@ -84,6 +84,11 @@
     width: calc(var(--u, .43px) * 92); height: calc(var(--u, .43px) * 92); line-height: calc(var(--u, .43px) * 92); border-radius: 50%;
     font-family: Comfortaa, Nunito, sans-serif; font-weight: 700; font-size: calc(var(--u, .43px) * 34); color: #fff;
     background: #3c2541; box-shadow: 0 calc(var(--u, .43px) * 5.5) 0 #271629;
+  }
+  #lg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; font-family: Comfortaa, Nunito, sans-serif; }
+  #lg::before {      /* the same little shine as the home and captions buttons */
+    content: ''; position: absolute; inset: 11%; border-radius: 50%; box-sizing: border-box; pointer-events: none;
+    border: calc(var(--u, .43px) * 4) solid transparent; border-top-color: rgba(255, 255, 255, .5); transform: rotate(-47deg);
   }
   #lg:active { transform: translateY(calc(var(--u, .43px) * 4)); box-shadow: 0 calc(var(--u, .43px) * 1.5) 0 #271629; }
   @keyframes ccNudge { 50% { transform: scale(1.16); } }
