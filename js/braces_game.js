@@ -87,9 +87,13 @@ defineScreen('braces', ({ view, tl, opts }) => {
     }
   };
   drawEyes(false);
-  let blinkAt = 2.5;
-  let blinks = 0;                                                // he blinks often, and every few blinks his eyes smile for a moment
-  tl.every((dt, time) => { if (time > blinkAt) { const glad = ++blinks % 4 === 0; drawEyes(glad ? 'glad' : true); tl.wait(glad ? 1.0 : 0.16).then(() => drawEyes(false)); blinkAt = time + (glad ? 2.4 : 1.4) + Math.random() * 1.8; } });
+  // his eyes are open and he blinks now and then at uneven times; they shut in happy arcs only while something is done to him (the blue light shining)
+  let eyeMode = '', gladHold = false, blinkAt = 2.5, blinkEnd = 0;
+  tl.every((dt, time) => {
+    if (time > blinkAt) { blinkEnd = time + 0.15; blinkAt = time + 2.2 + Math.random() * 5.5; }
+    const m = gladHold ? 'glad' : time < blinkEnd ? 'blink' : 'open';
+    if (m !== eyeMode) { eyeMode = m; drawEyes(m === 'glad' ? 'glad' : m === 'blink'); }
+  });
   const mouth = view.addChild(new Container());
   const box = { x: MOUTH.MCX - MOUTH.MW / 2, y: MOUTH.MY0, w: MOUTH.MW, h: MOUTH.MY1 - MOUTH.MY0 };
   const tl0 = P(box.x, box.y);
@@ -275,9 +279,10 @@ defineScreen('braces', ({ view, tl, opts }) => {
         b.q.light = full ? 1 : b.p; b.ring.clear(); b.glue.clear();
         if (full) { sparkle({ x: b.x, y: b.y }, [0xffffff, BLUE], 6, 60); sfx.plink(3); }
         else { tip('Still soft', b, C.PINK_D); sfx.hm(); }
-        if (!pending.size) { off(); endDrag(); tool.eventMode = 'none'; tl.tween(tool, { s: 0 }, 0.25, E.in).then(() => { if (!tool.destroyed) tool.destroy(); }); res(); }
+        if (!pending.size) { gladHold = false; off(); endDrag(); tool.eventMode = 'none'; tl.tween(tool, { s: 0 }, 0.25, E.in).then(() => { if (!tool.destroyed) tool.destroy(); }); res(); }
       };
       const off = tl.every(dt => {
+        gladHold = glow.visible;                                 // Yeti shuts his eyes, content, while the bright light shines
         if (!held) { glow.visible = false; return; }
         let near = null;
         for (const t of pending) if (Math.hypot(tool.x - t.b.x, tool.y - t.b.y) < REACH) near = t;
