@@ -75,27 +75,37 @@ defineScreen('braces', ({ view, tl, opts }) => {
   // his eyes: the same plain black circles, and they blink now and then
   const eyes = view.addChild(new Graphics());
   const eu = F.FS * K * FZ;
+  // friendly eyes, as in the movie's close-up: round, with a white highlight (a big one up left, a small one down right)
   const drawEyes = shut => {
     eyes.clear();
     for (const ex of F.eyes) {
-      const x = EYES.x + ex * eu, r = F.eyeR * eu;
-      if (shut) eyes.moveTo(x - r, EYES.y).quadraticCurveTo(x, EYES.y + r * 0.9, x + r, EYES.y).stroke({ width: r * 0.42, color: 0x030405, cap: 'round' });
-      else eyes.circle(x, EYES.y, r).fill(0x030405);
+      const x = EYES.x + ex * eu, r = F.eyeR * eu, y = EYES.y;
+      if (shut === 'glad') { eyes.arc(x, y + r * 0.3, r * 0.78, Math.PI, 0).stroke({ width: r * 0.33, color: 0x030405, cap: 'round' }); continue; }      // content: an upside-down half circle
+      if (shut) { eyes.moveTo(x - r, y).quadraticCurveTo(x, y + r * 0.9, x + r, y).stroke({ width: r * 0.42, color: 0x030405, cap: 'round' }); continue; }
+      eyes.circle(x, y, r).fill(0x030405);
+      eyes.circle(x - r * 0.32, y - r * 0.34, r * 0.27).fill(0xffffff);      // one highlight per eye
     }
   };
   drawEyes(false);
   let blinkAt = 2.5;
-  tl.every((dt, time) => { if (time > blinkAt) { drawEyes(true); tl.wait(0.16).then(() => drawEyes(false)); blinkAt = time + 2.6 + Math.random() * 2.4; } });
+  let blinks = 0;                                                // he blinks often, and every few blinks his eyes smile for a moment
+  tl.every((dt, time) => { if (time > blinkAt) { const glad = ++blinks % 4 === 0; drawEyes(glad ? 'glad' : true); tl.wait(glad ? 1.0 : 0.16).then(() => drawEyes(false)); blinkAt = time + (glad ? 2.4 : 1.4) + Math.random() * 1.8; } });
   const mouth = view.addChild(new Container());
   const box = { x: MOUTH.MCX - MOUTH.MW / 2, y: MOUTH.MY0, w: MOUTH.MW, h: MOUTH.MY1 - MOUTH.MY0 };
   const tl0 = P(box.x, box.y);
-  // the same held-open mouth as the movie's: a flat top lip with high corners and a deep round bottom lip, so it is still a smile
+  // the same held-open mouth as the movie's: a big grin. Each row of teeth runs along a smile line (its ends higher than its middle);
+  // the top lip follows the upper row close above the gum line, the bottom lip is one deep round curve from corner to corner.
+  const arc = (x, K) => -K * ((x - MOUTH.MCX) / 540) ** 2, arcTurn = (x, K) => Math.atan(-2 * K * (x - MOUTH.MCX) / (540 * 540));
+  const lipsAt = px => {
+    const rt = MOUTH.RT, d = Math.min(px - box.x, box.x + box.w - px), v = Math.min(1, Math.abs(2 * (px - box.x) / box.w - 1));
+    const dyt = d < rt ? rt - Math.sqrt(Math.max(0, rt * rt - (rt - d) ** 2)) : 0;
+    const yt = box.y + dyt - MOUTH.UARC * v * v, yc = box.y + rt - MOUTH.UARC;
+    return [yt, Math.max(yt, yc + (box.y + box.h - 26 - yc) * (1 - v ** MOUTH.LIPN) ** (1 / MOUTH.LIPN))];
+  };
   const lips = [];
-  { const N = 60, rt = MOUTH.RT, rb = MOUTH.RB, top = [], bot = [];
+  { const N = 60, top = [], bot = [];
     for (let i = 0; i <= N; i++) {
-      const px = box.x + (i / N) * box.w, d = Math.min(px - box.x, box.x + box.w - px);
-      const dt = d < rt ? rt - Math.sqrt(Math.max(0, rt * rt - (rt - d) ** 2)) : 0, db = d < rb ? rb - Math.sqrt(Math.max(0, rb * rb - (rb - d) ** 2)) : 0;
-      const a = P(px, box.y + dt), c = P(px, box.y + box.h - db);
+      const px = box.x + (i / N) * box.w, [yt, yb] = lipsAt(px), a = P(px, yt), c = P(px, yb);
       top.push(a.x, a.y); bot.unshift(c.x, c.y);
     }
     lips.push(...top, ...bot); }
@@ -115,20 +125,25 @@ defineScreen('braces', ({ view, tl, opts }) => {
   };
   MOUTH.UP.forEach(([x, w, h], i) => {
     const [dx, dy, a] = MOUTH.UOFF[i];
-    const p = P(MOUTH.MCX + x + dx, MOUTH.UGUM + h / 2 + dy);
+    const ax = MOUTH.MCX + x, p = P(ax + dx, MOUTH.UGUM + h / 2 + dy + arc(ax, MOUTH.UARC)), turn = arcTurn(ax, MOUTH.UARC);
     const g = upper.addChild(new Graphics());
-    drawTooth(g, w * 0.9 * U, h * U, true); g.position.set(p.x, p.y); g.rotation = a * Math.PI / 180;
-    teeth.push({ i, g, w: w * 0.9 * U, h: h * U, home: P(MOUTH.MCX + x, MOUTH.UGUM + h / 2), slot: { x: p.x, y: p.y + 0.08 * h * U } });
+    drawTooth(g, w * 0.9 * U, h * U, true); g.position.set(p.x, p.y); g.rotation = a * Math.PI / 180 + turn;
+    teeth.push({ i, g, w: w * 0.9 * U, h: h * U, turn, home: P(ax, MOUTH.UGUM + h / 2 + arc(ax, MOUTH.UARC)), slot: { x: p.x, y: p.y + 0.08 * h * U } });
   });
   MOUTH.LO.forEach(([x, w, h], i) => {
     const [dx, dy, a] = MOUTH.LOFF[i];
-    const p = P(MOUTH.MCX + x + dx, MOUTH.LGUM - h / 2 + dy);
+    const ax = MOUTH.MCX + x, p = P(ax + dx, MOUTH.LGUM - h / 2 + dy + arc(ax, MOUTH.LARC));
     const g = lower.addChild(new Graphics());
-    drawTooth(g, w * 0.9 * U, h * U, false); g.position.set(p.x, p.y); g.rotation = a * Math.PI / 180;
+    drawTooth(g, w * 0.9 * U, h * U, false); g.position.set(p.x, p.y); g.rotation = a * Math.PI / 180 + arcTurn(ax, MOUTH.LARC);
   });
-  const gu = P(box.x, MOUTH.UGUM + 30), gl = P(box.x, MOUTH.LGUM - 30);
-  upper.addChild(new Graphics().rect(tl0.x, tl0.y - 10, box.w * U, gu.y - tl0.y + 10).fill(C.PINK));
-  lower.addChild(new Graphics().rect(tl0.x, gl.y, box.w * U, 400 * U).fill(C.PINK));
+  { const up = [], lo = [];                                       // the gums follow the rows
+    for (let i = 0; i <= 40; i++) {
+      const px = box.x - 100 + (i / 40) * (box.w + 200), a = P(px, MOUTH.UGUM + 30 + arc(px, MOUTH.UARC)), c = P(px, MOUTH.LGUM - 30 + arc(px, MOUTH.LARC));
+      up.push(a.x, a.y); lo.push(c.x, c.y);
+    }
+    const x0 = P(box.x - 100, 0).x, x1 = P(box.x + box.w + 100, 0).x;
+    upper.addChild(new Graphics().poly([x0, tl0.y - 400 * U, ...up, x1, tl0.y - 400 * U]).fill(C.PINK));
+    lower.addChild(new Graphics().poly([x0, P(0, MOUTH.LGUM).y + 500 * U, ...lo, x1, P(0, MOUTH.LGUM).y + 500 * U]).fill(C.PINK)); }
   // the cheek holder: two guards and the bow
   const hold = view.addChild(new Graphics());
   hold.moveTo(tl0.x - 70 * U, MID.y).bezierCurveTo(tl0.x - 70 * U, MID.y + (box.h / 2 + 330) * U, tl0.x + (box.w + 70) * U, MID.y + (box.h / 2 + 330) * U, tl0.x + (box.w + 70) * U, MID.y).stroke({ width: 26 * U, color: C.TEAL, cap: 'round' });
@@ -438,7 +453,7 @@ defineScreen('braces', ({ view, tl, opts }) => {
     await tl.wait(0.4);
     for (const t of teeth) {
       const d = { x: t.home.x - t.g.x, y: t.home.y - t.g.y };
-      tl.tween(t.g, { x: t.home.x, y: t.home.y, rotation: 0 }, 1.6, E.inOut);
+      tl.tween(t.g, { x: t.home.x, y: t.home.y, rotation: t.turn }, 1.6, E.inOut);
       if (t.b) tl.tween(t.b, { x: t.b.x + d.x, y: t.home.y + 0.08 * t.h }, 1.6, E.inOut);
     }
     await tl.run(1.6, () => drawWire(row().length));
