@@ -1,10 +1,10 @@
 // Getting braces: the home screen with its three big buttons (movie, puzzle, game), and the puzzle.
 // The movie is its own page (movie/), because it stops for taps and drags; its home button comes back here.
-import { Text } from '../vendor/pixi.min.mjs';
-import { Container, Graphics, Circle, COL, E, stage, defineScreen, go, drag, punch, sfx, sparkle, confetti, captions, invite } from './engine.js';
-import { makeButton } from './art.js';
+import { Text, Sprite, Assets } from '../vendor/pixi.min.mjs';
+import { Container, Graphics, Circle, COL, E, stage, defineScreen, go, drag, punch, sfx, sparkle, confetti, captions, invite, loadClips, playClip } from './engine.js';
+import { makeButton, makeYeti } from './art.js';
 import { BTN, homeButton } from './braces_ui.js';
-import { t } from './lang.js';
+import { t, lang } from './lang.js';
 const tr = t;
 
 const BG = 0xc7e4e7, INK = 0x3e2648, PINK = 0xf186b5, PINK_D = 0xdd5a9a, PAD = 0xaeb7c3, WING = 0xced5de, WING_D = 0x7f8999, WIRE = 0x7f8999, YEL = 0xf2e703;
@@ -12,6 +12,40 @@ const FONT = 'Comfortaa, Nunito, sans-serif';
 const label = (text, size, fill = INK) => { const t = new Text({ text: tr(text), style: { fontFamily: FONT, fontWeight: '700', fontSize: size, fill, align: 'center' } }); t.anchor.set(0.5); return t; };
 const cap = () => document.getElementById('cap');
 const say = words => { captions.set(true, false); cap().textContent = t(words); cap().classList.add('on'); };
+
+// ---------- the opening page: what you see when you scan the sticker. Like the Syringe site's: who this is for, and one big play button
+// that goes straight to the movie. (The three-button screen below is where the home buttons lead.) ----------
+const star = (g, x, y, r) => g.moveTo(x, y - r).quadraticCurveTo(x + r * 0.14, y - r * 0.14, x + r, y).quadraticCurveTo(x + r * 0.14, y + r * 0.14, x, y + r)
+  .quadraticCurveTo(x - r * 0.14, y + r * 0.14, x - r, y).quadraticCurveTo(x - r * 0.14, y - r * 0.14, x, y - r).fill(0xffffff);
+defineScreen('open', ({ view, tl }) => {
+  const { cx } = stage;
+  view.addChild(new Graphics().rect(-400, -400, 2400, 1700).fill(BG));
+  cap().classList.remove('on');
+  const stars = view.addChild(new Graphics());
+  [[-640, 250, 44], [-330, 190, 18], [-690, 560, 22], [-250, 640, 26], [-560, 800, 14], [-170, 770, 40], [-120, 430, 13]].forEach(([x, y, r]) => star(stars, cx + x, y, r));
+  const yeti = makeYeti(); yeti.c.scale.set(0.142); yeti.c.position.set(cx - 440, 790); view.addChild(yeti.c);
+  if (yeti.idle) yeti.idle(tl);
+  const L = cx - 110;                                 // the words' left edge
+  const left = (words, size, wrap) => { const x = new Text({ text: tr(words), style: { fontFamily: FONT, fontWeight: '700', fontSize: size, fill: INK, align: 'left', wordWrap: !!wrap, wordWrapWidth: wrap || 0, lineHeight: size * 1.36 } }); x.anchor.set(0, 0); return view.addChild(x); };
+  left('Getting braces?', 104).position.set(L, 150);
+  left('We’re here to help kids learn how braces work, so the first visit feels easy.', 38, 760).position.set(L, 300);
+  const b = view.addChild(makeButton(tl, { ...BTN.movie, r: 104, onTap: () => { location.href = 'movie/'; } }));
+  b.position.set(L + 110, 590); b.scale.set(0); tl.wait(0.3).then(() => tl.tween(b, { s: 1 }, 0.45, E.outBack)); invite(tl, view, L + 110, 590, 124);
+  const dots = view.addChild(new Graphics());
+  [['A movie, a puzzle and a game', 0x39a49c, 545], ['Nothing to download', 0x783382, 635]].forEach(([words, col, y]) => {
+    dots.circle(L + 300, y, 34).fill(col);
+    left(words, 31).position.set(L + 356, y - 22);
+  });
+  dots.roundRect(L + 282, 540, 36, 10, 5).fill(0xffffff).roundRect(L + 295, 527, 10, 36, 5).fill(0xffffff);      // a plus
+  dots.moveTo(L + 284, 637).lineTo(L + 296, 649).lineTo(L + 318, 623).stroke({ width: 9, color: 0xffffff, cap: 'round', join: 'round' });      // a tick
+  // along the bottom: who made this
+  const fy = 838;
+  const cr = left('© 2026 Zizzlelab. All rights reserved.', 20); cr.alpha = 0.6; cr.position.set(60, fy - 12);
+  view.addChild(new Graphics().roundRect(cx - 250, fy - 36, 500, 72, 36).fill(0xffffff));
+  const by = left('Made with curiosity by', 24); by.alpha = 0.75; by.position.set(cx - 222, fy - 16);
+  Assets.load('art/zizzlelab.svg').then(tex => { if (tl.dead) return; const sp = new Sprite(tex); sp.height = 34; sp.scale.x = sp.scale.y; sp.position.set(cx + 68, fy - 18); view.addChild(sp); }).catch(() => {});
+  return {};
+});
 
 // ---------- home ----------
 defineScreen('hub', ({ view, tl }) => {
@@ -40,6 +74,14 @@ const PARTS = [
   { key: 'band', name: 'Band', line: 'A stretchy band holds the wire in. You choose the colour!' },
   { key: 'wax', name: 'Wax', line: 'Roll a little wax into a ball and press it over a bracket that rubs your cheek. It stays on until you take it off.' },
 ];
+// each piece's name, said aloud when it is picked up (voice/<piece>_<language>.mp3, the Artlist Curiosity voice)
+loadClips(Object.fromEntries(PARTS.map(p => ['name_' + p.key, `voice/${p.key}_${lang}.mp3`])));
+let naming = null, nameId = 0;
+function sayName(key) {
+  const id = ++nameId;
+  if (naming) naming.stop(); naming = null;
+  playClip('name_' + key).then(h => { if (id === nameId) naming = h; else h.stop(); });
+}
 function drawPart(key, k) {
   const g = new Graphics();
   if (key === 'tooth') {
@@ -64,8 +106,7 @@ function drawPart(key, k) {
     const s = 1.3 * k;
     g.roundRect(-37 * s, -16.5 * s, 74 * s, 33 * s, 15 * s).stroke({ width: 7 * s, color: PINK });
   } else if (key === 'wax') {
-    g.circle(0, 0, 30 * k).fill(0xfff3d6).stroke({ width: 4, color: 0xe2c98f });      // a little ball of soft wax, rolled between the fingers
-    g.ellipse(-9 * k, -10 * k, 9 * k, 5 * k).fill({ color: 0xffffff, alpha: 0.7 });
+    g.circle(0, 0, 30 * k).fill(0xfff3d6).circle(-20 * k, 12 * k, 16 * k).fill(0xfff3d6).circle(19 * k, -11 * k, 15 * k).fill(0xfff3d6).circle(12 * k, 18 * k, 13 * k).fill(0xfff3d6);      // a soft blob of wax: no outline, no shine
   }
   return g;
 }
@@ -95,7 +136,7 @@ defineScreen('puzzle', ({ view, tl }) => {
     p.on('pointerdown', e => {
       if (p.done) return;
       sfx.lift(); shelf.addChild(p);
-      nameT.text = t(part.name); say(part.line);
+      nameT.text = t(part.name); say(part.line); sayName(part.key);
       tl.tween(p, { s: 1 }, 0.15);
       const off = { x: p.x - shelf.toLocal(e.global).x, y: p.y - shelf.toLocal(e.global).y };
       drag(e, {

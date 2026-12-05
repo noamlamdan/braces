@@ -113,6 +113,20 @@ defineScreen('braces', ({ view, tl, opts }) => {
       top.push(a.x, a.y); bot.unshift(c.x, c.y);
     }
     lips.push(...top, ...bot); }
+  // the cheek holder's clear lip guards, the same as the movie's: one hooked round each side of the mouth, behind the lips' edge
+  { const MINT = C.MINT ?? 0xa7e3db, gap = box.w * 0.2;
+    const guard = mouth.addChild(new Graphics().poly(lips).stroke({ width: 92 * U, color: MINT, join: 'round' }));
+    const gm = mouth.addChild(new Graphics());
+    for (const sd of [-1, 1]) {
+      const a = P(sd < 0 ? box.x - 200 : MOUTH.MCX + gap, box.y - 200);
+      gm.rect(a.x, a.y, (200 + box.w / 2 - gap) * U, (box.h + 400) * U).fill(0xffffff);
+    }
+    guard.mask = gm;
+    const ends = mouth.addChild(new Graphics());
+    for (const sd of [-1, 1]) {
+      const gx = MOUTH.MCX + sd * (box.w / 2 - gap), [gt, gb] = lipsAt(gx), t = P(gx, gt - 24), b = P(gx, gb + 24);
+      ends.circle(t.x, t.y, 22 * U).fill(MINT).circle(b.x, b.y, 22 * U).fill(MINT);
+    } }
   const hole = new Graphics().poly(lips).fill(C.INK);
   mouth.addChild(hole);
   const inner = mouth.addChild(new Container());

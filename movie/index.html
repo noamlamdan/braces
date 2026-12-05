@@ -93,6 +93,14 @@
   .brand:active { transform: scale(.95); }
   .brand img { display: block; height: 26px; }
   @media (max-height: 520px), (max-width: 520px) { .brand { padding: 5px 16px; } .brand img { height: 21px; } }   /* a phone's floor is only about 40px tall */
+  /* back 10 seconds, and skip to the next part: two more round buttons on the top line, after home, captions and language */
+  .nav { position: absolute; z-index: 2; top: calc(var(--u, .6px) * 32); width: calc(var(--u, .6px) * 92); height: calc(var(--u, .6px) * 92); border-radius: 50%; padding: 0; border: 0;
+    background: #3c2541; box-shadow: 0 calc(var(--u, .6px) * 5.5) 0 #271629; cursor: pointer; touch-action: manipulation; }
+  .nav[hidden] { display: none; }
+  .nav svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .nav:active { transform: translateY(calc(var(--u, .6px) * 4)); box-shadow: 0 calc(var(--u, .6px) * 1.5) 0 #271629; }
+  #bk { left: calc(var(--u, .6px) * 356); }
+  #fw { left: calc(var(--u, .6px) * 464); }
 </style>
 <style>
   #home, #cc { position: absolute !important; z-index: 2; top: calc(var(--u, .6px) * 32) !important; width: calc(var(--u, .6px) * 92) !important; height: calc(var(--u, .6px) * 92) !important;
@@ -115,9 +123,11 @@
   <button id="hit" type="button" tabindex="-1" aria-hidden="true"></button>
   <button id="spot" class="spot" type="button" aria-label="OK" hidden></button>
   <button id="play" type="button" aria-label="Play"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1.2 1.2 0 0 0 1.8 1l14-8.5a1.2 1.2 0 0 0 0-2L7.8 2.5a1.2 1.2 0 0 0-1.8 1Z" fill="#FFFFFF"/></svg></i></button>
-  <a id="home" href="../" aria-label="Home"><svg viewBox="-12 -12 24 24"><path d="M-10,1 L0,-9 L10,1 Z M-6.5,0 H6.5 V9 H-6.5 Z" fill="#fff"/><rect x="-2" y="3.5" width="4" height="5.5" fill="#3c2541"/></svg></a>
+  <a id="home" href="../?start=hub" aria-label="Home"><svg viewBox="-12 -12 24 24"><path d="M-10,1 L0,-9 L10,1 Z M-6.5,0 H6.5 V9 H-6.5 Z" fill="#fff"/><rect x="-2" y="3.5" width="4" height="5.5" fill="#3c2541"/></svg></a>
   <button id="cc" type="button" aria-pressed="false" aria-label="Captions"></button>
   <button id="lg" type="button">FR</button>
+  <button id="bk" class="nav" type="button" aria-label="Back 10 seconds" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 24a26 26 0 1 1-24.6 17.6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M52 10 34 24l18 14z" fill="#fff"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="700" fill="#fff">10</text></svg></button>
+  <button id="fw" class="nav" type="button" aria-label="Skip to the next part" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 30v40l28-20z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><rect x="63" y="28" width="9" height="44" rx="4.5" fill="#fff"/></svg></button>
   <div id="cap" hidden></div>
   <div id="swipe" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 20V5M5 11.5 12 4.5l7 7" fill="none" stroke="#F285B5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <footer>
@@ -131,6 +141,9 @@
   var GATES = {"en": [{"id": "door_p", "on": 3.96, "stop": 6.51, "x": 0.5712, "y": 0.6465}, {"id": "back_p", "on": 14.81, "stop": 17.16, "x": 0.424, "y": 0.277}, {"id": "hold_p", "on": 21.86, "stop": 23.36, "x": 0.5448, "y": 0.4199, "drag": [0.3763, 0.3128], "end": 24.31}, {"id": "polish_p", "on": 30.03, "stop": 31.98, "x": 0.7721, "y": 0.35}, {"id": "glue_p", "on": 49.65, "stop": 51.8, "x": 0.5225, "y": 0.4514, "teeth": [{"x": 0.5199, "y": 0.4807, "a": -5.06}, {"x": 0.4406, "y": 0.4635, "a": 5.58}, {"x": 0.5591, "y": 0.47, "a": -5.58}, {"x": 0.4091, "y": 0.4558, "a": 16.28}, {"x": 0.5911, "y": 0.45, "a": -15.28}, {"x": 0.3799, "y": 0.4203, "a": 19.22}, {"x": 0.6199, "y": 0.4227, "a": -16.22}, {"x": 0.486, "y": 0.6469, "a": -0.06}, {"x": 0.5139, "y": 0.6528, "a": -0.94}, {"x": 0.4616, "y": 0.6434, "a": 11.89}, {"x": 0.5387, "y": 0.6386, "a": -5.89}, {"x": 0.4308, "y": 0.6203, "a": 12.09}, {"x": 0.5687, "y": 0.6251, "a": -17.09}, {"x": 0.4028, "y": 0.6123, "a": 18.94}, {"x": 0.5972, "y": 0.61, "a": -19.94}], "size": 0.01687, "clear": 54.91, "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><g transform=\"translate(0.0,0.0) rotate(0.00) scale(1.000)\"><rect x=\"-30\" y=\"-30\" width=\"60\" height=\"60\" rx=\"9\" fill=\"#AEB7C3\"/></g><g transform=\"translate(0.0,0.0) rotate(0.00) scale(1.000)\"><rect x=\"-26\" y=\"-26\" width=\"22\" height=\"19.5\" rx=\"4.5\" fill=\"#7F8999\"/><rect x=\"-26\" y=\"-26\" width=\"22\" height=\"16\" rx=\"4.5\" fill=\"#CED5DE\"/><rect x=\"-26\" y=\"6.5\" width=\"22\" height=\"19.5\" rx=\"4.5\" fill=\"#7F8999\"/><rect x=\"-26\" y=\"6.5\" width=\"22\" height=\"16\" rx=\"4.5\" fill=\"#CED5DE\"/><rect x=\"4\" y=\"-26\" width=\"22\" height=\"19.5\" rx=\"4.5\" fill=\"#7F8999\"/><rect x=\"4\" y=\"-26\" width=\"22\" height=\"16\" rx=\"4.5\" fill=\"#CED5DE\"/><rect x=\"4\" y=\"6.5\" width=\"22\" height=\"19.5\" rx=\"4.5\" fill=\"#7F8999\"/><rect x=\"4\" y=\"6.5\" width=\"22\" height=\"16\" rx=\"4.5\" fill=\"#CED5DE\"/><path d=\"M-22,-17 L-17,-22\" stroke=\"#FFFFFF\" stroke-width=\"3.3\" stroke-linecap=\"round\"/></g></svg>"}, {"id": "light_p", "on": 53.07, "stop": 55.02, "x": 0.7726, "y": 0.3324}, {"id": "wire_p", "on": 60.94, "stop": 61.59, "x": 0.7518, "y": 0.4209, "drag": [0.5, 0.4766], "end": 62.39}, {"id": "wire2_p", "on": 62.39, "stop": 62.49, "x": 0.7913, "y": 0.4209, "drag": [0.5, 0.6523], "end": 63.39}, {"id": "bands_p", "on": 77.05, "stop": 79.2, "x": 0.78, "y": 0.309, "pick": [{"v": "pink", "x": 0.78, "y": 0.309}, {"v": "coral", "x": 0.78, "y": 0.4027}, {"v": "teal", "x": 0.78, "y": 0.4965}, {"v": "black", "x": 0.78, "y": 0.5902}, {"v": "clear", "x": 0.78, "y": 0.684}]}, {"id": "wax_p", "on": 117.19, "stop": 118.69, "x": 0.78, "y": 0.3969, "drag": [0.6049, 0.4421], "end": 119.64}, {"id": "brush_p", "on": 122.97, "stop": 124.92, "x": 0.7602, "y": 0.3705}, {"id": "bands2_p", "on": 143.95, "stop": 144.7, "x": 0.78, "y": 0.309, "pick": [{"v": "pink", "x": 0.78, "y": 0.309}, {"v": "coral", "x": 0.78, "y": 0.4027}, {"v": "teal", "x": 0.78, "y": 0.4965}, {"v": "black", "x": 0.78, "y": 0.5902}, {"v": "clear", "x": 0.78, "y": 0.684}]}, {"id": "off_p", "on": 148.93, "stop": 151.08, "x": 0.5265, "y": 0.4405}], "fr": [{"id": "door_p", "on": 4.13, "stop": 6.68, "x": 0.5712, "y": 0.6465}, {"id": "back_p", "on": 16.45, "stop": 18.8, "x": 0.424, "y": 0.277}, {"id": "hold_p", "on": 24.35, "stop": 25.85, "x": 0.5448, "y": 0.4199, "drag": [0.3763, 0.3128], "end": 26.8}, {"id": "polish_p", "on": 32.24, "stop": 34.19, "x": 0.7721, "y": 0.35}, {"id": "glue_p", "on": 52.96, "stop": 55.11, "x": 0.5225, "y": 0.4514, "teeth": [{"x": 0.5199, "y": 0.4807, "a": -5.06}, {"x": 0.4406, "y": 0.4635, "a": 5.58}, {"x": 0.5591, "y": 0.47, "a": -5.58}, {"x": 0.4091, "y": 0.4558, "a": 16.28}, {"x": 0.5911, "y": 0.45, "a": -15.28}, {"x": 0.3799, "y": 0.4203, "a": 19.22}, {"x": 0.6199, "y": 0.4227, "a": -16.22}, {"x": 0.486, "y": 0.6469, "a": -0.06}, {"x": 0.5139, "y": 0.6528, "a": -0.94}, {"x": 0.4616, "y": 0.6434, "a": 11.89}, {"x": 0.5387, "y": 0.6386, "a": -5.89}, {"x": 0.4308, "y": 0.6203, "a": 12.09}, {"x": 0.5687, "y": 0.6251, "a": -17.09}, {"x": 0.4028, "y": 0.6123, "a": 18.94}, {"x": 0.5972, "y": 0.61, "a": -19.94}], "size": 0.01687, "clear": 58.22, "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><g transform=\"translate(0.0,0.0) rotate(0.00) scale(1.000)\"><rect x=\"-30\" y=\"-30\" width=\"60\" height=\"60\" rx=\"9\" fill=\"#AEB7C3\"/></g><g transform=\"translate(0.0,0.0) rotate(0.00) scale(1.000)\"><rect x=\"-26\" y=\"-26\" width=\"22\" height=\"19.5\" rx=\"4.5\" fill=\"#7F8999\"/><rect x=\"-26\" y=\"-26\" width=\"22\" height=\"16\" rx=\"4.5\" fill=\"#CED5DE\"/><rect x=\"-26\" y=\"6.5\" width=\"22\" height=\"19.5\" rx=\"4.5\" fill=\"#7F8999\"/><rect x=\"-26\" y=\"6.5\" width=\"22\" height=\"16\" rx=\"4.5\" fill=\"#CED5DE\"/><rect x=\"4\" y=\"-26\" width=\"22\" height=\"19.5\" rx=\"4.5\" fill=\"#7F8999\"/><rect x=\"4\" y=\"-26\" width=\"22\" height=\"16\" rx=\"4.5\" fill=\"#CED5DE\"/><rect x=\"4\" y=\"6.5\" width=\"22\" height=\"19.5\" rx=\"4.5\" fill=\"#7F8999\"/><rect x=\"4\" y=\"6.5\" width=\"22\" height=\"16\" rx=\"4.5\" fill=\"#CED5DE\"/><path d=\"M-22,-17 L-17,-22\" stroke=\"#FFFFFF\" stroke-width=\"3.3\" stroke-linecap=\"round\"/></g></svg>"}, {"id": "light_p", "on": 56.88, "stop": 58.83, "x": 0.7726, "y": 0.3324}, {"id": "wire_p", "on": 64.31, "stop": 64.96, "x": 0.7518, "y": 0.4209, "drag": [0.5, 0.4766], "end": 65.76}, {"id": "wire2_p", "on": 65.76, "stop": 65.86, "x": 0.7913, "y": 0.4209, "drag": [0.5, 0.6523], "end": 66.76}, {"id": "bands_p", "on": 82.7, "stop": 84.85, "x": 0.78, "y": 0.309, "pick": [{"v": "pink", "x": 0.78, "y": 0.309}, {"v": "coral", "x": 0.78, "y": 0.4027}, {"v": "teal", "x": 0.78, "y": 0.4965}, {"v": "black", "x": 0.78, "y": 0.5902}, {"v": "clear", "x": 0.78, "y": 0.684}]}, {"id": "wax_p", "on": 124.14, "stop": 125.64, "x": 0.78, "y": 0.3969, "drag": [0.6049, 0.4421], "end": 126.59}, {"id": "brush_p", "on": 129.95, "stop": 131.9, "x": 0.7602, "y": 0.3705}, {"id": "bands2_p", "on": 153.78, "stop": 154.53, "x": 0.78, "y": 0.309, "pick": [{"v": "pink", "x": 0.78, "y": 0.309}, {"v": "coral", "x": 0.78, "y": 0.4027}, {"v": "teal", "x": 0.78, "y": 0.4965}, {"v": "black", "x": 0.78, "y": 0.5902}, {"v": "clear", "x": 0.78, "y": 0.684}]}, {"id": "off_p", "on": 158.71, "stop": 160.86, "x": 0.5265, "y": 0.4405}]};
   // The words of each line and when it is said, for the captions.
   var CAPS = {"en": [[0.8, 4.26, "This is the orthodontist's office. Tap the door to go in!"], [6.66, 13.22, "An orthodontist helps teeth line up in a neat, straight row. Today, Yeti is getting braces!"], [13.82, 15.11, "Push the chair back."], [17.31, 19.62, "Comfy! Now, open wide."], [20.12, 22.16, "Drag the cheek holder onto Yeti."], [24.36, 28.53, "It gently holds the lips back, so the teeth stay nice and dry."], [29.03, 30.33, "Tap the little brush."], [32.13, 39.43, "Bzzz. It polishes every tooth until it's clean and smooth. Then a puff of air dries them."], [39.93, 47.63, "Next come the brackets. They're tiny handles, one for each tooth. A dab of special glue holds each one on."], [48.03, 49.95, "Tap a tooth to put the brackets on."], [51.95, 53.37, "Now tap the blue light."], [55.17, 58.72, "The blue light makes the glue hard, in just a few seconds."], [59.22, 61.24, "Drag the wire into the brackets."], [63.44, 68.67, "It's a thin, bendy wire. It slides into a little slot on every bracket."], [69.07, 75.51, "Tiny stretchy bands hold the wire in place. Pink, green, clear... you choose!"], [76.01, 77.35, "Tap to pick your colours!"], [79.35, 83.43, "The cheek holder comes out, and that's it. Your braces are on!"], [84.03, 94.85, "So how do braces work? The wire always wants to be a smooth curve. So it presses on every tooth, gently and steadily, all day and all night."], [95.25, 102.89, "Little by little, the bone around each tooth makes room, and the tooth slowly moves. It takes many months."], [103.49, 109.65, "For a few days, your teeth might feel tight, or a little sore. That means the braces are working."], [110.05, 113.48, "Soft foods help, like soup, yogurt and noodles."], [113.88, 117.49, "If a bracket rubs your cheek, drag a little wax onto it."], [119.69, 121.67, "Now it's nice and smooth."], [122.17, 123.27, "Tap the toothbrush."], [125.07, 128.8, "Brush around every bracket, above the wire, and below it."], [129.2, 137.68, "And skip hard and sticky treats, like popcorn, hard candy and caramels. They can bend the wire, or pop off a bracket."], [138.28, 144.25, "Every few weeks, you come back. The orthodontist checks your teeth, and you can pick new colours!"], [144.85, 149.23, "When your teeth are straight, the braces come off. Tap to take them off."], [151.23, 155.55, "Ta-da! Look at that smile! A retainer helps keep it straight."], [156.15, 158.32, "Slow and steady wins the smile!"]], "fr": [[0.8, 4.43, "Voici le bureau de l\u2019orthodontiste. Touche la porte pour entrer!"], [6.83, 14.58, "Un orthodontiste aide les dents \u00e0 s\u2019aligner en une belle rang\u00e9e bien droite. Aujourd\u2019hui, Yeti se fait poser des broches!"], [15.18, 16.75, "Pousse le fauteuil vers l\u2019arri\u00e8re."], [18.95, 22.04, "Confortable! Maintenant, ouvre grand."], [22.54, 24.65, "Glisse l\u2019\u00e9carteur de joues sur Yeti."], [26.85, 30.73, "Il retient doucement les l\u00e8vres, pour que les dents restent bien s\u00e8ches."], [31.23, 32.54, "Touche la petite brosse."], [34.34, 42.23, "Bzzz. Elle polit chaque dent jusqu\u2019\u00e0 ce qu\u2019elle soit propre et lisse. Puis un petit jet d\u2019air les s\u00e8che."], [42.73, 51.02, "Ensuite viennent les bo\u00eetiers. Ce sont de toutes petites poign\u00e9es, une pour chaque dent. Une goutte de colle sp\u00e9ciale tient chacun en place."], [51.42, 53.26, "Touche une dent pour poser les bo\u00eetiers."], [55.26, 57.18, "Maintenant, touche la lumi\u00e8re bleue."], [58.98, 62.58, "La lumi\u00e8re bleue durcit la colle, en quelques secondes seulement."], [63.08, 64.61, "Glisse le fil dans les bo\u00eetiers."], [66.81, 72.8, "C\u2019est un fil mince et souple. Il se glisse dans une petite fente sur chaque bo\u00eetier."], [73.2, 80.85, "De tout petits \u00e9lastiques tiennent le fil en place. Rose, corail, turquoise\u2026 c\u2019est toi qui choisis!"], [81.35, 83.0, "Touche pour choisir ta couleur!"], [85.0, 88.49, "On enl\u00e8ve l\u2019\u00e9carteur, et voil\u00e0. Tes broches sont pos\u00e9es!"], [89.09, 100.27, "Alors, comment fonctionnent les broches? Le fil veut toujours reprendre une belle courbe lisse. Il pousse donc sur chaque dent, doucement et sans arr\u00eat, jour et nuit."], [100.67, 108.41, "Petit \u00e0 petit, l\u2019os autour de chaque dent fait de la place, et la dent se d\u00e9place lentement. \u00c7a prend plusieurs mois."], [109.01, 115.37, "Pendant quelques jours, tes dents peuvent sembler serr\u00e9es, ou un peu sensibles. \u00c7a veut dire que les broches travaillent."], [115.77, 120.29, "Les aliments mous aident, comme la soupe, le yogourt et les nouilles."], [120.69, 124.44, "Si un bo\u00eetier frotte contre ta joue, glisse un peu de cire dessus."], [126.64, 128.45, "Maintenant, c\u2019est tout doux."], [128.95, 130.25, "Touche la brosse \u00e0 dents."], [132.05, 136.34, "Brosse autour de chaque bo\u00eetier, au-dessus du fil, et en dessous."], [136.74, 146.4, "Et \u00e9vite les g\u00e2teries dures et collantes, comme le ma\u00efs souffl\u00e9, les bonbons durs et les caramels. Elles peuvent plier le fil, ou d\u00e9coller un bo\u00eetier."], [147.0, 154.08, "Toutes les quelques semaines, tu reviens. L\u2019orthodontiste v\u00e9rifie tes dents, et tu peux choisir de nouvelles couleurs!"], [154.68, 159.01, "Quand tes dents sont droites, on enl\u00e8ve les broches. Touche pour les enlever."], [161.01, 167.2, "Ta-da! Regarde ce sourire! Un appareil de r\u00e9tention l\u2019aide \u00e0 rester bien droit."], [167.8, 171.28, "Lentement mais s\u00fbrement, on gagne un beau sourire!"]]};
+  // The deep dive after the movie: one more movie per language, in five parts (the room to choose from, then the chair, the brush, the light, the lamp).
+  var DIVE = {"en": {"clips": {"menu": {"start": 0.0, "end": 8.7667, "tap": 5.7}, "chair": {"file": "media/dive_chair_en.mp4", "caps": [[0.8, 5.58, "Uh-oh! Yeti is way down low, and the dentist can't reach those teeth."], [5.98, 6.7, "Chair can help!"], [7.1, 8.4, "Tap the chair to look inside."], [10.4, 12.42, "Here's a tank full of oil."], [12.92, 15.44, "Here's a pump. It pushes the oil."], [15.94, 19.0, "And here's a long, strong rod called a piston."], [19.7, 21.06, "Tap the pedal to start."], [23.06, 24.28, "Here comes the oil!"], [24.48, 26.78, "The pump pushes it under the piston."], [26.98, 32.28, "Oil can't be squished. So the piston has to go up!"], [32.48, 35.28, "Up, up, up! And Chair goes up, with Yeti on top."], [35.58, 39.42, "That's hydraulics. Oil can lift something really heavy!"], [39.92, 41.92, "But how do you lie back?"], [42.12, 43.4, "Drag the back down."], [45.6, 47.92, "A second piston pulls the back down."], [48.32, 52.42, "Now the dentist can reach those teeth. So comfy!"], [52.92, 55.28, "All done? Tap the pedal again."], [57.28, 61.32, "A little door opens, and the oil slides back into its tank."], [61.52, 65.04, "Pssssh. Chair sinks down, slow and gentle."], [65.34, 69.02, "Up for teeth, down for kids. Chair is ready!"]]}, "brush": {"start": 26.0667, "end": 23.4}, "light": {"start": 49.4667, "end": 18.0667}, "lamp": {"start": 67.5334, "end": 26.6667}}, "caps": [[0.6, 4.88, "Now that you know how braces work, let's find out how each of these inventions works!"], [5.7, 8.08, "Tap the chair, the tools, or the light."], [9.45, 11.01, "How does the chair go up and down?"], [11.91, 14.53, "Inside the base, a little motor runs a pump."], [15.03, 19.43, "The pump pushes oil into a tube, and the oil pushes a piston up."], [20.17, 21.11, "Up goes the chair!"], [21.67, 23.49, "A second piston tips the back."], [26.67, 28.19, "How does the little brush spin?"], [28.85, 30.43, "In the handle is a little motor."], [30.85, 35.33, "It turns a thin rod, and the rod turns gears that go around the corner."], [35.85, 38.87, "So the soft rubber cup at the tip spins around!"], [39.67, 41.87, "The paste is full of tiny, tiny grains."], [42.41, 47.49, "As the cup goes around, the grains rub the sticky film off, and the tooth comes out shiny."], [50.15, 52.23, "How does the blue light make glue hard?"], [53.13, 56.49, "Inside the tip is a tiny blue lamp, called an LED."], [57.39, 59.57, "The glue has a special helper mixed in."], [60.21, 65.55, "When blue light hits it, the helper wakes up and links the glue together, until it's solid."], [68.21, 70.21, "Why doesn't the big lamp make shadows?"], [71.15, 74.13, "Inside are tiny bright lights called LEDs."], [74.75, 77.81, "Behind them is a shiny bowl, the reflector."], [78.27, 81.49, "It bounces the light forward, into one bright spot."], [82.35, 83.77, "One light would make a shadow."], [84.23, 87.75, "So the lamp has lots of little lights, coming from different sides."], [88.35, 90.87, "What one light misses, another one reaches."], [91.47, 92.23, "No more shadow!"]]}, "fr": {"clips": {"menu": {"start": 0.0, "end": 9.8333, "tap": 6.56}, "chair": {"start": 9.8333, "end": 18.9333}, "brush": {"start": 28.7666, "end": 27.6667}, "light": {"start": 56.4333, "end": 18.7333}, "lamp": {"start": 75.1666, "end": 31.5667}}, "caps": [[0.6, 5.84, "Maintenant que tu sais comment fonctionnent les broches, découvrons comment fonctionne chacune de ces inventions!"], [6.56, 9.14, "Touche le fauteuil, les outils ou la lampe."], [10.51, 11.99, "Comment le fauteuil monte-t-il et descend-il?"], [11.99, 14.83, "Dans la base, un petit moteur fait tourner une pompe."], [14.83, 19.51, "La pompe pousse de l’huile dans un tube, et l’huile pousse un piston vers le haut."], [19.51, 21.03, "Et hop, le fauteuil monte!"], [21.03, 23.21, "Un deuxième piston incline le dossier."], [29.37, 31.11, "Comment la petite brosse tourne-t-elle?"], [31.11, 33.55, "Dans le manche, il y a un petit moteur."], [33.55, 39.71, "Il fait tourner une tige mince, et la tige fait tourner des engrenages qui prennent le coin."], [39.71, 44.45, "Alors la cupule de caoutchouc souple, au bout, se met à tourner!"], [44.45, 47.21, "La pâte est pleine de tout petits grains."], [47.21, 53.17, "Quand la cupule tourne, les grains enlèvent la pellicule collante, et la dent devient brillante."], [57.11, 58.75, "Comment la lumière bleue durcit-elle la colle?"], [58.75, 62.21, "Dans le bout, il y a une toute petite lampe bleue, appelée DEL."], [62.21, 65.31, "La colle contient un petit assistant spécial."], [65.31, 72.05, "Quand la lumière bleue le touche, l’assistant se réveille et attache la colle ensemble, jusqu’à ce qu’elle soit solide."], [75.85, 77.91, "Pourquoi la grande lampe ne fait-elle pas d’ombre?"], [77.91, 82.31, "À l’intérieur, il y a de toutes petites lumières très brillantes, appelées DEL."], [82.31, 86.81, "Derrière elles, il y a un bol brillant, le réflecteur."], [86.81, 91.23, "Il renvoie la lumière vers l’avant, en un seul point lumineux."], [91.23, 93.07, "Une seule lumière ferait une ombre."], [93.95, 98.29, "Alors la lampe a beaucoup de petites lumières, qui viennent de côtés différents."], [98.29, 101.45, "Ce qu’une lumière manque, une autre l’atteint."], [101.45, 101.67, "Plus d’ombre!"]]}}, dive = null, diveSpots = [];
+  var DIVE_AT = { lamp: [850 / 2276, 122 / 1024], chair: [1130 / 2276, 606 / 1024], brush: [1322 / 2276, 330 / 1024], light: [1470 / 2276, 330 / 1024] };
   var WORDS = {
     en: { dir: 'ltr', page: 'Getting braces | Zizzle Inventions', play: 'Play', other: 'fr' },
     fr: { dir: 'ltr', page: 'Les broches | Zizzle Inventions', play: 'Jouer', other: 'en' }
@@ -204,6 +217,7 @@
     var med = function (x) { return WORDS[x].media || x; };
     if (WORDS[l].media && keep) setCC(true);      // no voice in this language yet: its words come on
     if (from && med(from) === med(l)) return;      // the same movie under other words: nothing to load
+    if (dive) return startDive(dive.mode !== 'menu');
     movie.src = file();
     if (keep && from && t > 0) {
       movie.addEventListener('loadedmetadata', function () {
@@ -377,7 +391,7 @@
   try { ccOn = localStorage.getItem('braces-cc') === '1'; } catch (e) {}
   function showCap() {
     var t = movie.currentTime, line = null;
-    if (ccOn && lang) CAPS[lang].forEach(function (c) { if (t >= c[0] - 0.1 && (t < c[1] + 0.8 || waiting)) line = c; });
+    if (ccOn && lang) (dive ? (dive.ext ? DIVE[lang].clips[dive.clip].caps : DIVE[lang].caps) : CAPS[lang]).forEach(function (c) { if (t >= c[0] - 0.1 && (t < c[1] + 0.8 || waiting)) line = c; });
     var text = line ? line[2] : '';
     if (text === capText) return;
     capText = text; cap.textContent = text; cap.hidden = !text;
@@ -389,7 +403,104 @@
   }
   cc.addEventListener('click', function () { setCC(!ccOn); });
   cc.setAttribute('aria-pressed', String(ccOn));
+  function diveShow(wait_) {
+    if (!diveSpots.length) Object.keys(DIVE_AT).forEach(function (k) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'spot'; b.setAttribute('aria-label', k);
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); divePick(k); });
+      stage.insertBefore(b, play);
+      diveSpots.push({ el: b, k: k });
+    });
+    diveSpots.forEach(function (q) {
+      place(q.el, DIVE_AT[q.k][0], DIVE_AT[q.k][1]);
+      q.el.style.width = Math.max(44, 150 * view.s) + 'px';      // the two tools stand side by side: small circles, so neither lies over the other
+      q.el.classList.toggle('waiting', !!wait_);
+    });
+  }
+  function diveHide() { diveSpots.forEach(function (q) { q.el.hidden = true; }); }
+  function diveMenu() {                                   // back in the room, waiting for a choice
+    var m = DIVE[lang].clips.menu;
+    dive.mode = 'choose'; dive.shown = true;
+    movie.pause(); movie.currentTime = m.end - 0.06;
+    play.hidden = true; document.body.classList.add('playing');
+    diveShow(true);
+  }
+  function divePick(k) {
+    if (!dive || dive.mode === 'clip') return;
+    var c = DIVE[lang].clips[k];
+    dive.mode = 'clip'; dive.clip = k; diveHide();
+    if (c.file) {                                          // this one is a movie of its own (the chair, from the Dentist office site)
+      dive.ext = true; movie.src = c.file;
+      movie.addEventListener('loadedmetadata', function () { movie.currentTime = 0; movie.play(); }, { once: true });
+      return;
+    }
+    movie.currentTime = c.start + 0.03;
+    movie.play();
+  }
+  function startDive(toChoose) {
+    dive = { mode: 'load', shown: false };
+    passed = {}; waiting = null; live = null; spot.hidden = true; clearPicks(); clearTeeth(); diveHide();
+    movie.src = 'media/dive_' + lang + '.mp4';
+    movie.addEventListener('loadedmetadata', function () {
+      if (toChoose) return diveMenu();
+      dive.mode = 'menu'; movie.currentTime = 0; play.hidden = true; movie.play();
+    }, { once: true });
+  }
+  function diveWatch() {
+    var D = DIVE[lang].clips, t = movie.currentTime;
+    if (dive.mode === 'menu') {
+      if (!dive.shown && t >= D.menu.tap - 0.3) { dive.shown = true; diveShow(false); }
+      if (t >= D.menu.end - 0.1) diveMenu();
+    } else if (dive.mode === 'clip' && !dive.ext) {
+      var c = D[dive.clip];
+      if (t >= c.start + c.end - 0.1) diveMenu();
+    }
+  }
+  addEventListener('resize', function () { setTimeout(function () { if (dive && dive.shown && dive.mode !== 'clip') diveShow(dive.mode === 'choose'); }, 120); });
+  // ---------- back 10 seconds / skip to the next part ----------
+  var bk = document.getElementById('bk'), fw = document.getElementById('fw');
+  function rearm(t) {                                    // every tap moment after t waits again; the ones before it are done
+    passed = {}; GATES[lang].forEach(function (g) { if (g.stop <= t) passed[g.id] = true; });
+    waiting = null; live = null; drag = null; spot.hidden = true; spot.classList.remove('waiting', 'pop'); clearPicks(); clearTeeth();
+  }
+  function goBack() {
+    if (dive) {
+      if (dive.mode !== 'clip') return;
+      var c = DIVE[lang].clips[dive.clip], lo = dive.ext ? 0 : c.start;
+      movie.currentTime = Math.max(lo + 0.03, movie.currentTime - 10); movie.play(); return;
+    }
+    var t = Math.max(0, movie.currentTime - 10);
+    rearm(t); movie.currentTime = t; play.hidden = true; movie.play();
+  }
+  function goNext() {
+    if (dive) {                                          // in the deep dive, skipping goes back to the room
+      if (dive.mode === 'clip') { movie.pause(); if (dive.ext) startDive(true); else diveMenu(); }
+      else if (dive.mode === 'menu') diveMenu();
+      return;
+    }
+    if (waiting) {                                       // a tap moment is never skipped: its circle bounces
+      (picks.length ? picks.map(function (q) { return q.el; }) : [spot]).forEach(function (el) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); });
+      return;
+    }
+    var t = movie.currentTime, to = null;
+    GATES[lang].some(function (g) {                      // the next tap moment: straight to where the movie stops for it
+      if (passed[g.id] || g.stop <= t + 0.1) return false;
+      to = g.stop - 0.06; return true;
+    });
+    if (to === null) to = movie.duration - 0.3;          // none left: on to the end (and the deep dive)
+    if (to > t) movie.currentTime = to;
+    play.hidden = true; movie.play();
+  }
+  bk.addEventListener('click', goBack); fw.addEventListener('click', goNext);
+  function showNav() {
+    var on = dive ? (dive.mode === 'clip' || dive.mode === 'menu') : (movie.currentTime > 0.3 || !movie.paused);
+    if (bk.hidden === on) bk.hidden = !on || (dive && dive.mode === 'menu');
+    if (fw.hidden === on) fw.hidden = !on;
+    if (dive && dive.mode === 'menu') bk.hidden = true;
+  }
   function watch() {
+    showNav();
+    if (dive) { showCap(); diveWatch(); requestAnimationFrame(watch); return; }
     showCap();
     var t = movie.currentTime;
     if (game && !game.left && (t > game.g.clear || t < game.g.on - 0.5)) clearTeeth();
@@ -413,7 +524,9 @@
   spot.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') pressed(); });
   // a press anywhere else: the circle bounces while waiting; otherwise it pauses or carries on
   hit.addEventListener('click', function () {
-    if (waiting) {
+    if (dive && dive.mode === 'choose') {
+      diveSpots.forEach(function (q) { q.el.classList.remove('nudge'); void q.el.offsetWidth; q.el.classList.add('nudge'); });
+    } else if (waiting) {
       (picks.length ? picks.map(function (q) { return q.el; }) : [spot]).forEach(function (el) {
         el.classList.remove('nudge');
         void el.offsetWidth;
@@ -429,10 +542,17 @@
     if (!full || navigator.maxTouchPoints === 0 || document.fullscreenElement || document.webkitFullscreenElement) return;
     try { var p = full.call(root); if (p && p.catch) p.catch(function () {}); } catch (e) {}
   }
-  play.addEventListener('click', function () { play.hidden = true; goFull(); movie.play(); });
+  var wantDive = /[?&]dive\b/.test(location.search);      // ?dive opens straight on the deep dive (for checking it)
+  play.addEventListener('click', function () {
+    play.hidden = true; goFull();
+    if (wantDive && !dive && DIVE[lang]) { wantDive = false; return startDive(false); }
+    movie.play();
+  });
   movie.addEventListener('play', function () { play.hidden = true; document.body.classList.add('playing'); });
-  movie.addEventListener('pause', function () { if (!waiting) document.body.classList.remove('playing'); });
+  movie.addEventListener('pause', function () { if (!waiting && !(dive && dive.mode === 'choose')) document.body.classList.remove('playing'); });
   movie.addEventListener('ended', function () {
+    if (dive) return dive.ext ? startDive(true) : diveMenu();      // a movie of its own is over: back to the room
+    if (DIVE[lang]) return startDive(false);            // the movie is over: on to "let's find out how each of these inventions works"
     play.hidden = false; passed = {}; waiting = null; live = null; spot.hidden = true; clearPicks(); clearTeeth();
     document.body.classList.remove('playing');
     movie.currentTime = 0;

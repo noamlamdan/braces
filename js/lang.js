@@ -2,6 +2,12 @@
 // The choice is shared with the movie page (localStorage 'braces-lang'); ?lang=fr asks for it too.
 const FR = {
  "Getting braces": "Les broches",
+ "Getting braces?": "Des broches bientôt?",
+ "We’re here to help kids learn how braces work, so the first visit feels easy.": "On aide les enfants à découvrir comment fonctionnent les broches, pour que la première visite se passe bien.",
+ "A movie, a puzzle and a game": "Un film, un casse-tête et un jeu",
+ "Nothing to download": "Rien à télécharger",
+ "© 2026 Zizzlelab. All rights reserved.": "© 2026 Zizzlelab. Tous droits réservés.",
+ "Made with curiosity by": "Créé avec curiosité par",
  "Watch how braces work, build one, then try it on Yeti!": "Regarde, construis, puis pose des broches à Yeti!",
  "Watch": "Regarder",
  "Puzzle": "Casse-tête",
