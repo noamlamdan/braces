@@ -93,14 +93,14 @@
   .brand:active { transform: scale(.95); }
   .brand img { display: block; height: 26px; }
   @media (max-height: 520px), (max-width: 520px) { .brand { padding: 5px 16px; } .brand img { height: 21px; } }   /* a phone's floor is only about 40px tall */
-  /* back 10 seconds, and skip to the next part: two more round buttons on the top line, after home, captions and language */
-  .nav { position: absolute; z-index: 2; top: calc(var(--u, .6px) * 32); width: calc(var(--u, .6px) * 92); height: calc(var(--u, .6px) * 92); border-radius: 50%; padding: 0; border: 0;
-    background: #3c2541; box-shadow: 0 calc(var(--u, .6px) * 5.5) 0 #271629; cursor: pointer; touch-action: manipulation; }
-  .nav[hidden] { display: none; }
-  .nav svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .nav:active { transform: translateY(calc(var(--u, .6px) * 4)); box-shadow: 0 calc(var(--u, .6px) * 1.5) 0 #271629; }
-  #bk { left: calc(var(--u, .6px) * 356); }
-  #fw { left: calc(var(--u, .6px) * 464); }
+  /* the movie has two parts: the visit, then a look inside each invention. A switch at the bottom, in the middle, goes from one to the other */
+  #parts { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--u, .6px) * 30 + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: calc(var(--u, .6px) * 6);
+    padding: calc(var(--u, .6px) * 6); border-radius: 999px; background: #3c2541; box-shadow: 0 calc(var(--u, .6px) * 5.5) 0 #271629; direction: ltr; }
+  #parts button { min-width: calc(var(--u, .6px) * 150); height: calc(var(--u, .6px) * 64); padding: 0 calc(var(--u, .6px) * 30); border: 0; border-radius: 999px; background: none; color: #fff;
+    font: inherit; font-weight: 700; font-size: calc(var(--u, .6px) * 28); white-space: nowrap; cursor: pointer; touch-action: manipulation; transition: transform .12s; }
+  #parts[hidden] { display: none; }
+  #parts button:active { transform: scale(.94); }
+  #parts button[aria-pressed=true] { background: #ef4d8d; }
 </style>
 <style>
   #home, #cc { position: absolute !important; z-index: 2; top: calc(var(--u, .6px) * 32) !important; width: calc(var(--u, .6px) * 92) !important; height: calc(var(--u, .6px) * 92) !important;
@@ -126,8 +126,7 @@
   <a id="home" href="../?start=hub" aria-label="Home"><svg viewBox="-12 -12 24 24"><path d="M-10,1 L0,-9 L10,1 Z M-6.5,0 H6.5 V9 H-6.5 Z" fill="#fff"/><rect x="-2" y="3.5" width="4" height="5.5" fill="#3c2541"/></svg></a>
   <button id="cc" type="button" aria-pressed="false" aria-label="Captions"></button>
   <button id="lg" type="button">FR</button>
-  <button id="bk" class="nav" type="button" aria-label="Back 10 seconds" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 24a26 26 0 1 1-24.6 17.6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M52 10 34 24l18 14z" fill="#fff"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="700" fill="#fff">10</text></svg></button>
-  <button id="fw" class="nav" type="button" aria-label="Skip to the next part" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 30v40l28-20z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><rect x="63" y="28" width="9" height="44" rx="4.5" fill="#fff"/></svg></button>
+  <div id="parts"><button id="p1" type="button" aria-pressed="true">Movie</button><button id="p2" type="button" aria-pressed="false">Inventions</button></div>
   <div id="cap" hidden></div>
   <div id="swipe" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 20V5M5 11.5 12 4.5l7 7" fill="none" stroke="#F285B5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <footer>
@@ -458,45 +457,26 @@
   }
   addEventListener('resize', function () { setTimeout(function () { if (dive && dive.shown && dive.mode !== 'clip') diveShow(dive.mode === 'choose'); }, 120); });
   // ---------- back 10 seconds / skip to the next part ----------
-  var bk = document.getElementById('bk'), fw = document.getElementById('fw');
-  function rearm(t) {                                    // every tap moment after t waits again; the ones before it are done
-    passed = {}; GATES[lang].forEach(function (g) { if (g.stop <= t) passed[g.id] = true; });
-    waiting = null; live = null; drag = null; spot.hidden = true; spot.classList.remove('waiting', 'pop'); clearPicks(); clearTeeth();
+  var p1 = document.getElementById('p1'), p2 = document.getElementById('p2'), partsLang = null;
+  var PARTS = { en: ['Movie', 'Inventions'], fr: ['Film', 'Inventions'] };
+  function toMovie() {                                   // part one, from its start
+    dive = null; diveHide();
+    passed = {}; waiting = null; live = null; drag = null; spot.hidden = true; spot.classList.remove('waiting', 'pop'); clearPicks(); clearTeeth();
+    movie.addEventListener('loadedmetadata', function () { movie.currentTime = 0; play.hidden = true; movie.play(); }, { once: true });
+    movie.src = file(); movie.load();
   }
-  function goBack() {
-    if (dive) {
-      if (dive.mode !== 'clip') return;
-      var c = DIVE[lang].clips[dive.clip], lo = dive.ext ? 0 : c.start;
-      movie.currentTime = Math.max(lo + 0.03, movie.currentTime - 10); movie.play(); return;
-    }
-    var t = Math.max(0, movie.currentTime - 10);
-    rearm(t); movie.currentTime = t; play.hidden = true; movie.play();
+  function toInventions() {                              // part two: the room to choose from (from inside an invention, straight back to the room)
+    play.hidden = true; goFull();
+    if (!dive) return startDive(false);
+    if (dive.mode === 'clip') { movie.pause(); if (dive.ext) startDive(true); else diveMenu(); }
+    else if (dive.mode === 'menu') diveMenu();
   }
-  function goNext() {
-    if (dive) {                                          // in the deep dive, skipping goes back to the room
-      if (dive.mode === 'clip') { movie.pause(); if (dive.ext) startDive(true); else diveMenu(); }
-      else if (dive.mode === 'menu') diveMenu();
-      return;
-    }
-    if (waiting) {                                       // a tap moment is never skipped: its circle bounces
-      (picks.length ? picks.map(function (q) { return q.el; }) : [spot]).forEach(function (el) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); });
-      return;
-    }
-    var t = movie.currentTime, to = null;
-    GATES[lang].some(function (g) {                      // the next tap moment: straight to where the movie stops for it
-      if (passed[g.id] || g.stop <= t + 0.1) return false;
-      to = g.stop - 0.06; return true;
-    });
-    if (to === null) to = movie.duration - 0.3;          // none left: on to the end (and the deep dive)
-    if (to > t) movie.currentTime = to;
-    play.hidden = true; movie.play();
-  }
-  bk.addEventListener('click', goBack); fw.addEventListener('click', goNext);
+  p1.addEventListener('click', function () { goFull(); toMovie(); }); p2.addEventListener('click', toInventions);
   function showNav() {
-    var on = dive ? (dive.mode === 'clip' || dive.mode === 'menu') : (movie.currentTime > 0.3 || !movie.paused);
-    if (bk.hidden === on) bk.hidden = !on || (dive && dive.mode === 'menu');
-    if (fw.hidden === on) fw.hidden = !on;
-    if (dive && dive.mode === 'menu') bk.hidden = true;
+    if (partsLang !== lang && lang) { partsLang = lang; var w_ = PARTS[lang] || PARTS.en; p1.textContent = w_[0]; p2.textContent = w_[1]; }
+    var two = !!dive;
+    if ((p2.getAttribute('aria-pressed') === 'true') !== two) { p1.setAttribute('aria-pressed', String(!two)); p2.setAttribute('aria-pressed', String(two)); }
+    var has = !!DIVE[lang], box = p1.parentNode; if (box.hidden === has) box.hidden = !has;
   }
   function watch() {
     showNav();
