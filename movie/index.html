@@ -93,14 +93,19 @@
   .brand:active { transform: scale(.95); }
   .brand img { display: block; height: 26px; }
   @media (max-height: 520px), (max-width: 520px) { .brand { padding: 5px 16px; } .brand img { height: 21px; } }   /* a phone's floor is only about 40px tall */
-  /* the movie has two parts: the visit, then a look inside each invention. A switch at the bottom, in the middle, goes from one to the other */
-  #parts { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--u, .6px) * 30 + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: calc(var(--u, .6px) * 6);
-    padding: calc(var(--u, .6px) * 6); border-radius: 999px; background: #3c2541; box-shadow: 0 calc(var(--u, .6px) * 5.5) 0 #271629; direction: ltr; }
-  #parts button { min-width: calc(var(--u, .6px) * 150); height: calc(var(--u, .6px) * 64); padding: 0 calc(var(--u, .6px) * 30); border: 0; border-radius: 999px; background: none; color: #fff;
-    font: inherit; font-weight: 700; font-size: calc(var(--u, .6px) * 28); white-space: nowrap; cursor: pointer; touch-action: manipulation; transition: transform .12s; }
+  /* the movie has two parts: the intro (the visit), then a look inside each invention. Two round picture buttons at the bottom, in the middle, go from one to the other;
+     each one's name pops up over it when it is pointed at or touched */
+  #parts { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--u, .6px) * 30 + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: calc(var(--u, .6px) * 18); direction: ltr; }
   #parts[hidden] { display: none; }
-  #parts button:active { transform: scale(.94); }
-  #parts button[aria-pressed=true] { background: #ef4d8d; }
+  #parts button { position: relative; width: calc(var(--u, .6px) * 92); height: calc(var(--u, .6px) * 92); padding: 0; border: 0; border-radius: 50%; background: #3c2541;
+    box-shadow: 0 calc(var(--u, .6px) * 5.5) 0 #271629; cursor: pointer; touch-action: manipulation; }
+  #parts button svg { position: absolute; inset: 14%; width: 72%; height: 72%; display: block; }
+  #parts button:active { transform: translateY(calc(var(--u, .6px) * 4)); box-shadow: 0 calc(var(--u, .6px) * 1.5) 0 #271629; }
+  #parts button[aria-pressed=true] { background: #ef4d8d; box-shadow: 0 calc(var(--u, .6px) * 5.5) 0 #c83473; }
+  #parts button b { position: absolute; left: 50%; bottom: calc(100% + var(--u, .6px) * 16); transform: translateX(-50%) scale(.6); transform-origin: 50% 100%; padding: calc(var(--u, .6px) * 9) calc(var(--u, .6px) * 22);
+    border-radius: 999px; background: #fff; color: #3c2541; font-size: calc(var(--u, .6px) * 28); font-weight: 700; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; }
+  #parts button.tip b, #parts button:focus-visible b { opacity: 1; transform: translateX(-50%) scale(1); }
+  @media (hover: hover) { #parts button:hover b { opacity: 1; transform: translateX(-50%) scale(1); } }
 </style>
 <style>
   #home, #cc { position: absolute !important; z-index: 2; top: calc(var(--u, .6px) * 32) !important; width: calc(var(--u, .6px) * 92) !important; height: calc(var(--u, .6px) * 92) !important;
@@ -126,7 +131,7 @@
   <a id="home" href="../?start=hub" aria-label="Home"><svg viewBox="-12 -12 24 24"><path d="M-10,1 L0,-9 L10,1 Z M-6.5,0 H6.5 V9 H-6.5 Z" fill="#fff"/><rect x="-2" y="3.5" width="4" height="5.5" fill="#3c2541"/></svg></a>
   <button id="cc" type="button" aria-pressed="false" aria-label="Captions"></button>
   <button id="lg" type="button">FR</button>
-  <div id="parts"><button id="p1" type="button" aria-pressed="true">Movie</button><button id="p2" type="button" aria-pressed="false">Inventions</button></div>
+  <div id="parts"><button id="p1" type="button" aria-pressed="true" aria-label="Intro"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M17 30h30v36q0 11-11 11h-8q-11 0-11-11z" fill="#fff"/><path d="M53 30h30v36q0 11-11 11h-8q-11 0-11-11z" fill="#fff"/><path d="M9 49H91" stroke="#8E99B8" stroke-width="5" stroke-linecap="round"/><rect x="23" y="40" width="18" height="18" rx="4.5" fill="#2FB5A3"/><rect x="59" y="40" width="18" height="18" rx="4.5" fill="#2FB5A3"/><path d="M23 49h18M59 49h18" stroke="#8E99B8" stroke-width="5"/></svg><b>Intro</b></button><button id="p2" type="button" aria-pressed="false" aria-label="Inventions"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 12H52" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M52 12v9" stroke="#fff" stroke-width="5"/><path d="M38 31a14 11 0 0 1 28 0z" fill="#F7931E"/><g fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M18 42 30 64H58L72 74"/></g><path d="M44 70v11" stroke="#fff" stroke-width="7"/><path d="M28 85H60" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M83 44V84" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="77" y="38" width="12" height="20" rx="4" fill="#2FB5A3"/></svg><b>Inventions</b></button></div>
   <div id="cap" hidden></div>
   <div id="swipe" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 20V5M5 11.5 12 4.5l7 7" fill="none" stroke="#F285B5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <footer>
@@ -458,7 +463,7 @@
   addEventListener('resize', function () { setTimeout(function () { if (dive && dive.shown && dive.mode !== 'clip') diveShow(dive.mode === 'choose'); }, 120); });
   // ---------- back 10 seconds / skip to the next part ----------
   var p1 = document.getElementById('p1'), p2 = document.getElementById('p2'), partsLang = null;
-  var PARTS = { en: ['Movie', 'Inventions'], fr: ['Film', 'Inventions'] };
+  var PARTS = { en: ['Intro', 'Inventions'], fr: ['Intro', 'Inventions'] };
   function toMovie() {                                   // part one, from its start
     dive = null; diveHide();
     passed = {}; waiting = null; live = null; drag = null; spot.hidden = true; spot.classList.remove('waiting', 'pop'); clearPicks(); clearTeeth();
@@ -472,8 +477,11 @@
     else if (dive.mode === 'menu') diveMenu();
   }
   p1.addEventListener('click', function () { goFull(); toMovie(); }); p2.addEventListener('click', toInventions);
+  [p1, p2].forEach(function (p) {                       // a finger has no hover: the name pops up for a moment when the button is touched
+    var off; p.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; p.classList.add('tip'); clearTimeout(off); off = setTimeout(function () { p.classList.remove('tip'); }, 1600); });
+  });
   function showNav() {
-    if (partsLang !== lang && lang) { partsLang = lang; var w_ = PARTS[lang] || PARTS.en; p1.textContent = w_[0]; p2.textContent = w_[1]; }
+    if (partsLang !== lang && lang) { partsLang = lang; var w_ = PARTS[lang] || PARTS.en; [p1, p2].forEach(function (p, n) { p.lastChild.textContent = w_[n]; p.setAttribute('aria-label', w_[n]); }); }
     var two = !!dive;
     if ((p2.getAttribute('aria-pressed') === 'true') !== two) { p1.setAttribute('aria-pressed', String(!two)); p2.setAttribute('aria-pressed', String(two)); }
     var has = !!DIVE[lang], box = p1.parentNode; if (box.hidden === has) box.hidden = !has;
