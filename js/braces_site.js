@@ -22,28 +22,36 @@ defineScreen('open', ({ view, tl }) => {
   view.addChild(new Graphics().rect(-400, -400, 2400, 1700).fill(BG));
   cap().classList.remove('on');
   const stars = view.addChild(new Graphics());
-  [[-640, 250, 44], [-330, 190, 18], [-690, 560, 22], [-250, 640, 26], [-560, 800, 14], [-170, 770, 40], [-120, 430, 13]].forEach(([x, y, r]) => star(stars, cx + x, y, r));
-  const yeti = makeYeti(); yeti.c.scale.set(0.142); yeti.c.position.set(cx - 440, 790); view.addChild(yeti.c);
-  if (yeti.idle) yeti.idle(tl);
+  [[-630, 230, 40], [-190, 190, 18], [-640, 640, 20], [-560, 830, 14], [-130, 760, 36], [-120, 430, 13]].forEach(([x, y, r]) => star(stars, cx + x, y, r));
+  // Yeti exactly as on the sticker: tipped a little, braces on his top teeth, one arm up, waving
+  const yeti = view.addChild(new Container()); yeti.position.set(cx - 340, 800); yeti.scale.set(0.285);
+  Promise.all([Assets.load('art/yeti_wave_arm.svg'), Assets.load('art/yeti_wave_body.svg')]).then(([ta, tb]) => {
+    if (tl.dead) return;
+    const arm = new Sprite(ta), body = new Sprite(tb);
+    body.pivot.set(1090, 2168);                       // his soles
+    arm.pivot.set(778, 1171); arm.position.set(778 - 1090, 1171 - 2168);      // the arm turns at the shoulder
+    yeti.addChild(arm, body);
+    let w = 0;
+    tl.every(dt => { w += dt; const ph = w % 3.6, amp = ph < 1.8 ? Math.sin(Math.PI * ph / 1.8) : 0; arm.rotation = amp * 0.13 * Math.sin(ph * 10.5); });      // a few waves, a rest, again
+  }).catch(() => {});
   const L = cx - 110;                                 // the words' left edge
   const left = (words, size, wrap) => { const x = new Text({ text: tr(words), style: { fontFamily: FONT, fontWeight: '700', fontSize: size, fill: INK, align: 'left', wordWrap: !!wrap, wordWrapWidth: wrap || 0, lineHeight: size * 1.36 } }); x.anchor.set(0, 0); return view.addChild(x); };
-  left('Getting braces?', 104).position.set(L, 150);
-  left('We’re here to help kids learn how braces work, so the first visit feels easy.', 38, 760).position.set(L, 300);
+  const room = stage.W - L - 50;                       // on a squarer screen (a tablet) there is less room beside Yeti: the words shrink to fit
+  const ttl = left('Getting braces?', 104); ttl.position.set(L, 150); if (ttl.width > room) ttl.scale.set(room / ttl.width);
+  const para = left('Meet the tiny invention that’s about to move your teeth.', 38, Math.min(760, room)); para.position.set(L, 300);
+  // no lonely last word: when the words take more than one line, narrow the wrap until the lines are about the same length
+  { const full = para.style.wordWrapWidth, h = para.height; if (h > 38 * 1.36 * 1.5) { let lo = full * 0.4, hi = full; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; para.style.wordWrapWidth = m; if (para.height > h + 1) lo = m; else hi = m; } para.style.wordWrapWidth = hi; } }
+  const PY = Math.min(650, Math.max(590, 300 + para.height + 140));      // the play button sits clear under the words, however many lines they take
   const b = view.addChild(makeButton(tl, { ...BTN.movie, r: 104, onTap: () => { location.href = 'movie/'; } }));
-  b.position.set(L + 110, 590); b.scale.set(0); tl.wait(0.3).then(() => tl.tween(b, { s: 1 }, 0.45, E.outBack)); invite(tl, view, L + 110, 590, 124);
-  const dots = view.addChild(new Graphics());
-  [['A movie, a puzzle and a game', 0x39a49c, 545], ['Nothing to download', 0x783382, 635]].forEach(([words, col, y]) => {
-    dots.circle(L + 300, y, 34).fill(col);
-    left(words, 31).position.set(L + 356, y - 22);
-  });
-  dots.roundRect(L + 282, 540, 36, 10, 5).fill(0xffffff).roundRect(L + 295, 527, 10, 36, 5).fill(0xffffff);      // a plus
-  dots.moveTo(L + 284, 637).lineTo(L + 296, 649).lineTo(L + 318, 623).stroke({ width: 9, color: 0xffffff, cap: 'round', join: 'round' });      // a tick
+  b.position.set(L + 110, PY); b.scale.set(0); tl.wait(0.3).then(() => tl.tween(b, { s: 1 }, 0.45, E.outBack)); invite(tl, view, L + 110, PY, 124);
   // along the bottom: who made this
   const fy = 838;
   const cr = left('© 2026 Zizzlelab. All rights reserved.', 20); cr.alpha = 0.6; cr.position.set(60, fy - 12);
-  view.addChild(new Graphics().roundRect(cx - 250, fy - 36, 500, 72, 36).fill(0xffffff));
-  const by = left('Made with curiosity by', 24); by.alpha = 0.75; by.position.set(cx - 222, fy - 16);
-  Assets.load('art/zizzlelab.svg').then(tex => { if (tl.dead) return; const sp = new Sprite(tex); sp.height = 34; sp.scale.x = sp.scale.y; sp.position.set(cx + 68, fy - 18); view.addChild(sp); }).catch(() => {});
+  const pill = view.addChild(new Graphics());      // its left edge lines up with the title and the words above
+  const by = left('Made with curiosity by', 24); by.alpha = 0.75; by.position.set(L + 28, fy - 16);
+  const lx = L + 28 + by.width + 14;                   // the logo follows the words, whatever their length
+  pill.roundRect(L, fy - 36, lx - L + 150, 72, 36).fill(0xffffff);
+  Assets.load('art/zizzlelab.svg').then(tex => { if (tl.dead) return; const sp = new Sprite(tex); sp.height = 34; sp.scale.x = sp.scale.y; sp.position.set(lx, fy - 18); view.addChild(sp); }).catch(() => {});
   return {};
 });
 
