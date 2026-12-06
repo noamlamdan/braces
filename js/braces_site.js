@@ -23,8 +23,8 @@ defineScreen('open', ({ view, tl }) => {
   cap().classList.remove('on');
   const stars = view.addChild(new Graphics());
   [[-630, 230, 40], [-190, 190, 18], [-640, 640, 20], [-560, 830, 14], [-130, 760, 36], [-120, 430, 13]].forEach(([x, y, r]) => star(stars, cx + x, y, r));
-  // Yeti exactly as on the sticker: tipped a little, braces on his top teeth, one arm up, waving
-  const yeti = view.addChild(new Container()); yeti.position.set(cx - 340, 800); yeti.scale.set(0.285);
+  // Yeti from the sticker, but standing straight (the sticker art leans 8 degrees, so it is turned back about his soles): braces on his top teeth, one arm up, waving
+  const yeti = view.addChild(new Container()); yeti.position.set(cx - 340, 800); yeti.scale.set(0.285); yeti.rotation = 8 * Math.PI / 180;
   Promise.all([Assets.load('art/yeti_wave_arm.svg'), Assets.load('art/yeti_wave_body.svg')]).then(([ta, tb]) => {
     if (tl.dead) return;
     const arm = new Sprite(ta), body = new Sprite(tb);
