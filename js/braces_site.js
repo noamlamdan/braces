@@ -29,7 +29,7 @@ defineScreen('open', ({ view, tl }) => {
     if (tl.dead) return;
     const arm = new Sprite(ta), body = new Sprite(tb);
     body.pivot.set(1090, 2168);                       // his soles
-    arm.pivot.set(595, 1319); arm.position.set(595 - 1090, 1319 - 2168);      // the arm turns where it joins the body
+    arm.pivot.set(592, 1243); arm.position.set(592 - 1090, 1243 - 2168);      // the arm turns where it joins the body
     yeti.addChild(arm, body);
     let w = 0;
     tl.every(dt => { w += dt; const ph = w % 3.6, amp = ph < 1.8 ? Math.sin(Math.PI * ph / 1.8) : 0; arm.rotation = amp * 0.13 * Math.sin(ph * 10.5); });      // a few waves, a rest, again
