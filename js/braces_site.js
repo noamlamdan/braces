@@ -23,13 +23,13 @@ defineScreen('open', ({ view, tl }) => {
   cap().classList.remove('on');
   const stars = view.addChild(new Graphics());
   [[-630, 230, 40], [-190, 190, 18], [-640, 640, 20], [-560, 830, 14], [-130, 760, 36], [-120, 430, 13]].forEach(([x, y, r]) => star(stars, cx + x, y, r));
-  // Yeti from the sticker, but standing straight (the sticker art leans 8 degrees, so it is turned back about his soles): braces on his top teeth, one arm up, waving; plain black eyes and the waving arm is his own hanging arm mirrored and lifted (intro/yeti_wave_fix.py), to match the Yeti of the movie
+  // Yeti from the sticker, but standing straight (the sticker art leans 8 degrees, so it is turned back about his soles): braces on his top teeth, one arm up, waving; plain black eyes and the waving arm is his own hanging arm mirrored and turned hand-up, as on the Characters sheet (intro/yeti_wave_fix.py), to match the Yeti of the movie
   const yeti = view.addChild(new Container()); yeti.position.set(cx - 340, 800); yeti.scale.set(0.285); yeti.rotation = 8 * Math.PI / 180;
   Promise.all([Assets.load('art/yeti_wave_arm.svg'), Assets.load('art/yeti_wave_body.svg')]).then(([ta, tb]) => {
     if (tl.dead) return;
     const arm = new Sprite(ta), body = new Sprite(tb);
     body.pivot.set(1090, 2168);                       // his soles
-    arm.pivot.set(560, 1226); arm.position.set(560 - 1090, 1226 - 2168);      // the arm turns at the shoulder
+    arm.pivot.set(595, 1319); arm.position.set(595 - 1090, 1319 - 2168);      // the arm turns where it joins the body
     yeti.addChild(arm, body);
     let w = 0;
     tl.every(dt => { w += dt; const ph = w % 3.6, amp = ph < 1.8 ? Math.sin(Math.PI * ph / 1.8) : 0; arm.rotation = amp * 0.13 * Math.sin(ph * 10.5); });      // a few waves, a rest, again
