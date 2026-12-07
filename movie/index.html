@@ -573,6 +573,13 @@
   fit();
   setLang(firstLang(), false);
   document.getElementById('lg').addEventListener('click', function () { setLang(WORDS[lang].other, true); remember(lang); });
+  // ?play (the play button of the opening page brings you here): the movie starts at once, with no second play button to press.
+  // If the browser refuses to start sound without a tap on this page, the play button comes back.
+  if (/[?&]play\b/.test(location.search)) {
+    play.hidden = true;
+    var started = movie.play();
+    if (started && started.catch) started.catch(function () { play.hidden = false; });
+  }
   // for testing: ?at=<stop id> starts the movie just before that stop
   var jump = /[?&]at=([\w]+)/.exec(location.search), atG = jump && gate(jump[1]);
   if (atG) movie.addEventListener('play', function () {

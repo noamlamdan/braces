@@ -42,7 +42,7 @@ defineScreen('open', ({ view, tl }) => {
   // no lonely last word: when the words take more than one line, narrow the wrap until the lines are about the same length
   { const full = para.style.wordWrapWidth, h = para.height; if (h > 38 * 1.36 * 1.5) { let lo = full * 0.4, hi = full; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; para.style.wordWrapWidth = m; if (para.height > h + 1) lo = m; else hi = m; } para.style.wordWrapWidth = hi; } }
   const PY = Math.min(650, Math.max(590, 300 + para.height + 140));      // the play button sits clear under the words, however many lines they take
-  const b = view.addChild(makeButton(tl, { ...BTN.movie, r: 104, onTap: () => { location.href = 'movie/'; } }));
+  const b = view.addChild(makeButton(tl, { ...BTN.movie, r: 104, onTap: () => { location.href = 'movie/?play'; } }));
   b.position.set(L + 110, PY); b.scale.set(0); tl.wait(0.3).then(() => tl.tween(b, { s: 1 }, 0.45, E.outBack)); invite(tl, view, L + 110, PY, 124);
   // along the bottom: who made this
   const fy = 838;
@@ -63,7 +63,7 @@ defineScreen('hub', ({ view, tl }) => {
   homeButton(tl, view);                           // always there, left of the CC button
   const title = view.addChild(label('Getting braces', 96)); title.position.set(cx, 190);
   const sub = view.addChild(label('Watch how braces work, build one, then try it on Yeti!', 34)); sub.position.set(cx, 290);
-  const items = [['movie', 'Watch', () => { location.href = 'movie/'; }], ['puzzle', 'Puzzle', () => go('puzzle')], ['game', 'Play', () => go('braces', { round: 1 })]];
+  const items = [['movie', 'Watch', () => { location.href = 'movie/?play'; }], ['puzzle', 'Puzzle', () => go('puzzle')], ['game', 'Play', () => go('braces', { round: 1 })]];
   items.forEach(([k, words, onTap], n) => {
     const b = view.addChild(makeButton(tl, { ...BTN[k], r: 120, onTap }));
     b.position.set(cx + (n - 1) * 340, 530); b.scale.set(0);
@@ -174,7 +174,7 @@ defineScreen('puzzle', ({ view, tl }) => {
     await tl.wait(0.4);
     confetti(); sfx.fanfare(); nameT.text = t('Braces!');
     say('You built it! Tooth, glue, bracket, wire, band and wax.');
-    const items = [['game', () => go('braces', { round: 1 })], ['puzzle', () => go('puzzle')], ['movie', () => { location.href = 'movie/'; }]];
+    const items = [['game', () => go('braces', { round: 1 })], ['puzzle', () => go('puzzle')], ['movie', () => { location.href = 'movie/?play'; }]];
     items.forEach(([k, onTap], n) => {
       const b = ui.addChild(makeButton(tl, { ...BTN[k], r: n === 0 ? 100 : 70, onTap }));
       b.position.set(cx + 180 + n * 200, 520); b.scale.set(0);
