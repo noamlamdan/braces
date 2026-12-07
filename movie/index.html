@@ -93,9 +93,9 @@
   .brand:active { transform: scale(.95); }
   .brand img { display: block; height: 26px; }
   @media (max-height: 520px), (max-width: 520px) { .brand { padding: 5px 16px; } .brand img { height: 21px; } }   /* a phone's floor is only about 40px tall */
-  /* the movie has two parts: the intro (the visit), then a look inside each invention. Two round picture buttons at the bottom, in the middle, go from one to the other;
+  /* the movie has two parts: the intro (the visit), then a look inside each invention. Two round picture buttons at the bottom left, in line with the home button above, go from one to the other;
      each one's name pops up over it when it is pointed at or touched */
-  #parts { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--u, .6px) * 30 + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: calc(var(--u, .6px) * 18); direction: ltr; }
+  #parts { position: absolute; z-index: 2; left: calc(var(--u, .6px) * 32); bottom: calc(var(--u, .6px) * 30 + env(safe-area-inset-bottom)); display: flex; gap: calc(var(--u, .6px) * 18); direction: ltr; }
   #parts[hidden] { display: none; }
   #parts button { position: relative; width: calc(var(--u, .6px) * 92); height: calc(var(--u, .6px) * 92); padding: 0; border: 0; border-radius: 50%; background: #3c2541;
     box-shadow: 0 calc(var(--u, .6px) * 5.5) 0 #271629; cursor: pointer; touch-action: manipulation; }
