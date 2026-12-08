@@ -476,6 +476,7 @@ defineScreen('braces', ({ view, tl, opts }) => {
       if (t.b) tl.tween(t.b, { x: t.b.x + d.x, y: t.home.y + 0.08 * t.h }, 1.6, E.inOut);
     }
     await tl.run(1.6, () => drawWire(row().length));
+    try { localStorage.setItem('braces-game-done', '1'); } catch (e) {}      // all three done: home shows its three buttons small, with nothing calling for a tap
     confetti(); sfx.fanfare();
     const stars = score.popped === 0 ? 3 : score.held >= todo.length / 2 ? 2 : 1;
     const points = score.held * 10 * score.food.times;

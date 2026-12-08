@@ -568,8 +568,12 @@
   });
   movie.addEventListener('play', function () { play.hidden = true; document.body.classList.add('playing'); });
   movie.addEventListener('pause', function () { if (!waiting && !(dive && dive.mode === 'choose')) document.body.classList.remove('playing'); });
+  movie.addEventListener('timeupdate', function () {      // nearly all of the intro counts as watched, even if home is pressed before the very end
+    if (!dive && movie.duration && movie.currentTime > movie.duration * 0.9) try { localStorage.setItem('braces-movie-done', '1'); } catch (e) {}
+  });
   movie.addEventListener('ended', function () {
     if (dive) return dive.ext ? startDive(true) : diveMenu();      // a movie of its own is over: back to the room
+    try { localStorage.setItem('braces-movie-done', '1'); } catch (e) {}      // the intro has been watched: home now makes the puzzle the big button
     if (DIVE[lang]) return startDive(false);            // the movie is over: on to "let's find out how each of these inventions works"
     play.hidden = false; passed = {}; waiting = null; live = null; spot.hidden = true; clearPicks(); clearTeeth();
     document.body.classList.remove('playing');

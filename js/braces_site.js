@@ -51,13 +51,18 @@ const openPage = ({ view, tl }) => {
   // no lonely last word: when the words take more than one line, narrow the wrap until the lines are about the same length
   { const full = para.style.wordWrapWidth, h = para.height; if (h > 38 * 1.36 * 1.5) { let lo = full * 0.4, hi = full; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; para.style.wordWrapWidth = m; if (para.height > h + 1) lo = m; else hi = m; } para.style.wordWrapWidth = hi; } }
   const PY = Math.min(650, Math.max(590, 300 + para.height + 140));      // the play button sits clear under the words, however many lines they take
-  const b = view.addChild(makeButton(tl, { ...BTN.movie, r: 104, onTap: () => { location.href = 'movie/?play'; } }));
-  b.position.set(L + 110, PY); b.scale.set(0); tl.wait(0.3).then(() => tl.tween(b, { s: 1 }, 0.45, E.outBack)); invite(tl, view, L + 110, PY, 124);
-  // after it, two smaller buttons: the puzzle and the game (this page is also home: there is no separate three-button screen any more)
-  [['puzzle', () => go('puzzle')], ['game', () => go('braces', { round: 1 })]].forEach(([k, onTap], n) => {
-    const sb = view.addChild(makeButton(tl, { ...BTN[k], r: 64, onTap }));
-    sb.position.set(L + 110 + 104 + 44 + 64 + n * (128 + 34), PY + 10); sb.scale.set(0);
-    tl.wait(0.45 + n * 0.12).then(() => tl.tween(sb, { s: 1 }, 0.4, E.outBack));
+  // Three buttons in the order to do them: the movie, the puzzle, the game. The one that comes next is the big one (with the inviting ring);
+  // the other two are small. First visit: the movie. Back home after the movie: the puzzle. After the puzzle: the game. After the game: none.
+  const did = k => { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } };
+  const next = !did('braces-movie-done') ? 'movie' : !did('braces-puzzle-done') ? 'puzzle' : !did('braces-game-done') ? 'game' : null;      // all three done: every button small and still, no ring
+  let bx = L + 6;
+  [['movie', () => { location.href = 'movie/?play'; }], ['puzzle', () => go('puzzle')], ['game', () => go('braces', { round: 1 })]].forEach(([k, onTap], n) => {
+    const big = k === next, r = big ? 104 : 64;
+    const b = view.addChild(makeButton(tl, { ...BTN[k], r, onTap }));
+    b.position.set(bx + r, PY + (big || !next ? 0 : 10)); b.scale.set(0);
+    tl.wait(0.3 + n * 0.12).then(() => tl.tween(b, { s: 1 }, big ? 0.45 : 0.4, E.outBack));
+    if (big) invite(tl, view, bx + r, PY, 124);
+    bx += 2 * r + 34;
   });
   // along the bottom: who made this
   const fy = 838;
@@ -172,6 +177,7 @@ defineScreen('puzzle', ({ view, tl }) => {
   });
   async function finish() {
     await tl.wait(0.4);
+    try { localStorage.setItem('braces-puzzle-done', '1'); } catch (e) {}      // home now makes the game the big button
     confetti(); sfx.fanfare(); nameT.text = t('Braces!');
     say('You built it! Tooth, glue, bracket, wire, band and wax.');
     const items = [['game', () => go('braces', { round: 1 })], ['puzzle', () => go('puzzle')], ['movie', () => { location.href = 'movie/?play'; }]];
