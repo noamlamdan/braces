@@ -25,7 +25,7 @@
 <link rel="icon" href="art/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Comfortaa:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root { --plum: #432945; --pink: #F285B5; --white: #fff; }
   * { box-sizing: border-box; }
@@ -105,7 +105,7 @@
   #parts button:active { transform: translateY(calc(var(--u, .6px) * 4)); box-shadow: 0 calc(var(--u, .6px) * 1.5) 0 #271629; }
   #parts button[aria-pressed=true] { background: #ef4d8d; box-shadow: 0 calc(var(--u, .6px) * 5.5) 0 #c83473; }
   #parts button b { position: absolute; left: 50%; bottom: calc(100% + var(--u, .6px) * 15); transform: translateX(-50%) scale(.3); transform-origin: 50% calc(100% + var(--u, .6px) * 7); padding: calc(var(--u, .6px) * 6) calc(var(--u, .6px) * 13);
-    border-radius: calc(var(--u, .6px) * 13); background: #fff; color: #3c2541; font-size: calc(var(--u, .6px) * 18); font-weight: 400; line-height: 1.2; white-space: nowrap; opacity: 0; pointer-events: none;
+    border-radius: calc(var(--u, .6px) * 13); background: #fff; color: #3c2541; font-family: Comfortaa, 'Varela Round', ui-rounded, sans-serif; font-size: calc(var(--u, .6px) * 18); font-weight: 700; line-height: 1.2; white-space: nowrap; opacity: 0; pointer-events: none;
     transition: opacity .12s, transform .24s cubic-bezier(.34, 1.56, .64, 1); }      /* a little speech bubble: small words, a tail pointing down at its button, and it pops up with a tiny bounce */
   #parts button b::after { content: ''; position: absolute; left: 50%; top: 100%; width: calc(var(--u, .6px) * 11); height: calc(var(--u, .6px) * 11); margin: calc(var(--u, .6px) * -6) 0 0 calc(var(--u, .6px) * -5.5);
     border-radius: 0 0 calc(var(--u, .6px) * 2.5) 0; background: #fff; transform: rotate(45deg); }

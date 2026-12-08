@@ -1,4 +1,4 @@
-// Getting braces: the home screen with its three big buttons (movie, puzzle, game), and the puzzle.
+// Getting braces: the opening page, which is also home (one big play button for the movie, two smaller ones for the puzzle and the game), and the puzzle.
 // The movie is its own page (movie/), because it stops for taps and drags; its home button comes back here.
 import { Text, Sprite, Assets } from '../vendor/pixi.min.mjs';
 import { Container, Graphics, Circle, COL, E, stage, defineScreen, go, drag, punch, sfx, sparkle, confetti, captions, invite, loadClips, playClip } from './engine.js';
@@ -17,12 +17,16 @@ const say = words => { captions.set(true, false); cap().textContent = t(words); 
 // that goes straight to the movie. (The three-button screen below is where the home buttons lead.) ----------
 const star = (g, x, y, r) => g.moveTo(x, y - r).quadraticCurveTo(x + r * 0.14, y - r * 0.14, x + r, y).quadraticCurveTo(x + r * 0.14, y + r * 0.14, x, y + r)
   .quadraticCurveTo(x - r * 0.14, y + r * 0.14, x - r, y).quadraticCurveTo(x - r * 0.14, y - r * 0.14, x, y - r).fill(0xffffff);
-defineScreen('open', ({ view, tl }) => {
+const openPage = ({ view, tl }) => {
   const { cx } = stage;
   view.addChild(new Graphics().rect(-400, -400, 2400, 1700).fill(BG));
   cap().classList.remove('on');
-  const stars = view.addChild(new Graphics());
-  [[-630, 230, 40], [-190, 190, 18], [-640, 640, 20], [-560, 830, 14], [-130, 760, 36], [-120, 430, 13]].forEach(([x, y, r]) => star(stars, cx + x, y, r));
+  // the stars twinkle, softly: each one swells and dims a little in its own time
+  const stars = [[-630, 230, 40], [-190, 190, 18], [-640, 640, 20], [-560, 830, 14], [-130, 760, 36], [-120, 430, 13]].map(([x, y, r], n) => {
+    const g = view.addChild(new Graphics()); star(g, 0, 0, r); g.position.set(cx + x, y); return { g, ph: n * 1.9, sp: 1.1 + (n % 3) * 0.35 };
+  });
+  let st = 0;
+  tl.every(dt => { st += dt; stars.forEach(q => { const u = 0.5 + 0.5 * Math.sin(st * q.sp + q.ph); q.g.scale.set(0.86 + 0.2 * u); q.g.alpha = 0.6 + 0.4 * u; }); });
   // Yeti from the sticker, but standing straight (the sticker art leans 8 degrees, so it is turned back about his soles): braces on his top teeth, one arm up, waving; plain black eyes and the waving arm is his own hanging arm mirrored and turned hand-up, as on the Characters sheet (intro/yeti_wave_fix.py), to match the Yeti of the movie
   const yeti = view.addChild(new Container()); yeti.position.set(cx - 340, 800); yeti.scale.set(0.285); yeti.rotation = 8 * Math.PI / 180;
   Promise.all([Assets.load('art/yeti_wave_arm.svg'), Assets.load('art/yeti_wave_body.svg')]).then(([ta, tb]) => {
@@ -30,7 +34,12 @@ defineScreen('open', ({ view, tl }) => {
     const arm = new Sprite(ta), body = new Sprite(tb);
     body.pivot.set(1090, 2168);                       // his soles
     arm.pivot.set(592, 1243); arm.position.set(592 - 1090, 1243 - 2168);      // the arm turns where it joins the body
-    yeti.addChild(arm, body);
+    // he blinks: for a moment each eye is covered in his face's green, with a short dark line for the shut lid
+    const lids = new Graphics(); lids.pivot.set(1090, 2168); lids.visible = false;
+    for (const [ex, ey] of [[829, 793.7], [985.7, 769.8]]) { lids.circle(ex, ey, 55).fill(0x69cba1); lids.moveTo(ex - 40, ey + 6).quadraticCurveTo(ex + 3, ey + 30, ex + 42, ey - 6).stroke({ width: 15, color: 0x030405, cap: 'round' }); }
+    yeti.addChild(arm, body, lids);
+    let bl = 0, next = 2.2;
+    tl.every(dt => { bl += dt; if (bl > next + 0.14) { bl = 0; next = 2.6 + Math.random() * 2.4; } lids.visible = bl > next; });
     let w = 0;
     tl.every(dt => { w += dt; const ph = w % 3.6, amp = ph < 1.8 ? Math.sin(Math.PI * ph / 1.8) : 0; arm.rotation = amp * 0.13 * Math.sin(ph * 10.5); });      // a few waves, a rest, again
   }).catch(() => {});
@@ -44,6 +53,12 @@ defineScreen('open', ({ view, tl }) => {
   const PY = Math.min(650, Math.max(590, 300 + para.height + 140));      // the play button sits clear under the words, however many lines they take
   const b = view.addChild(makeButton(tl, { ...BTN.movie, r: 104, onTap: () => { location.href = 'movie/?play'; } }));
   b.position.set(L + 110, PY); b.scale.set(0); tl.wait(0.3).then(() => tl.tween(b, { s: 1 }, 0.45, E.outBack)); invite(tl, view, L + 110, PY, 124);
+  // after it, two smaller buttons: the puzzle and the game (this page is also home: there is no separate three-button screen any more)
+  [['puzzle', () => go('puzzle')], ['game', () => go('braces', { round: 1 })]].forEach(([k, onTap], n) => {
+    const sb = view.addChild(makeButton(tl, { ...BTN[k], r: 64, onTap }));
+    sb.position.set(L + 110 + 104 + 44 + 64 + n * (128 + 34), PY + 10); sb.scale.set(0);
+    tl.wait(0.45 + n * 0.12).then(() => tl.tween(sb, { s: 1 }, 0.4, E.outBack));
+  });
   // along the bottom: who made this
   const fy = 838;
   const cr = left('© 2026 Zizzlelab. All rights reserved.', 20); cr.alpha = 0.6; cr.position.set(60, fy - 12);
@@ -53,25 +68,10 @@ defineScreen('open', ({ view, tl }) => {
   pill.roundRect(L, fy - 36, lx - L + 150, 72, 36).fill(0xffffff);
   Assets.load('art/zizzlelab.svg').then(tex => { if (tl.dead) return; const sp = new Sprite(tex); sp.height = 34; sp.scale.x = sp.scale.y; sp.position.set(lx, fy - 18); view.addChild(sp); }).catch(() => {});
   return {};
-});
+};
 
-// ---------- home ----------
-defineScreen('hub', ({ view, tl }) => {
-  const { cx } = stage;
-  view.addChild(new Graphics().rect(-400, -400, 2400, 1700).fill(BG));
-  cap().classList.remove('on');
-  homeButton(tl, view);                           // always there, left of the CC button
-  const title = view.addChild(label('Getting braces', 96)); title.position.set(cx, 190);
-  const sub = view.addChild(label('Watch how braces work, build one, then try it on Yeti!', 34)); sub.position.set(cx, 290);
-  const items = [['movie', 'Watch', () => { location.href = 'movie/?play'; }], ['puzzle', 'Puzzle', () => go('puzzle')], ['game', 'Play', () => go('braces', { round: 1 })]];
-  items.forEach(([k, words, onTap], n) => {
-    const b = view.addChild(makeButton(tl, { ...BTN[k], r: 120, onTap }));
-    b.position.set(cx + (n - 1) * 340, 530); b.scale.set(0);
-    tl.wait(0.15 + n * 0.12).then(() => tl.tween(b, { s: 1 }, 0.4, E.outBack));
-    const t = view.addChild(label(words, 44)); t.position.set(b.x, 710);
-  });
-  return {};
-});
+defineScreen('open', openPage);
+defineScreen('hub', openPage);                    // every home button lands on the opening page (the old three-button home screen is gone)
 
 // ---------- the puzzle: the braces on one big tooth, built in the order an orthodontist works ----------
 const PARTS = [
