@@ -75,7 +75,7 @@ defineScreen('braces', ({ view, tl, opts }) => {
   // his eyes: the same plain black circles, and they blink now and then
   const eyes = view.addChild(new Graphics());
   const eu = F.FS * K * FZ;
-  // friendly eyes, as in the movie's close-up: round, with a white highlight (a big one up left, a small one down right)
+  // his eyes, as in the movie's close-up: plain black circles, no white at all
   const drawEyes = shut => {
     eyes.clear();
     for (const ex of F.eyes) {
@@ -83,7 +83,6 @@ defineScreen('braces', ({ view, tl, opts }) => {
       if (shut === 'glad') { eyes.arc(x, y + r * 0.3, r * 0.78, Math.PI, 0).stroke({ width: r * 0.33, color: 0x030405, cap: 'round' }); continue; }      // content: an upside-down half circle
       if (shut) { eyes.moveTo(x - r, y).quadraticCurveTo(x, y + r * 0.9, x + r, y).stroke({ width: r * 0.42, color: 0x030405, cap: 'round' }); continue; }
       eyes.circle(x, y, r).fill(0x030405);
-      eyes.circle(x - r * 0.32, y - r * 0.34, r * 0.27).fill(0xffffff);      // one highlight per eye
     }
   };
   drawEyes(false);
